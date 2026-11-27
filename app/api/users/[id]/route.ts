@@ -42,6 +42,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
     const input = await parseJson(request, updateUserSchema);
     const roleIds = input.roleIds ? [...new Set(input.roleIds)] : undefined;
     const target = await loadUser(id);
+    if (target.deletedAt) {
+      throw new HttpError(404, "NOT_FOUND", "User not found.");
+    }
     const targetRoles = target.roles.map((entry) => entry.role.name);
 
     // Managers may edit ordinary users, but never administrators.
@@ -151,23 +154,40 @@ export async function DELETE(request: Request, ctx: Ctx) {
     const { id } = await ctx.params;
     const target = await loadUser(id);
 
+    if (target.deletedAt) {
+      throw new HttpError(404, "NOT_FOUND", "User not found.");
+    }
+
     if (auth.user.id === id) {
       throw new HttpError(400, "CANNOT_DELETE_SELF", "You cannot delete your own account.");
     }
 
     await assertNotLastActiveAdmin(id);
 
-    await db.user.delete({ where: { id } });
+    // Soft delete: preserve the user row so audit logs and historical
+    // references remain valid. The audit trail is append-only and must not be
+    // rewritten just to satisfy a foreign key. Access is revoked immediately.
+    await db.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id },
+        data: { isActive: false, deletedAt: new Date() },
+      });
+      await tx.session.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    });
+
     await recordAudit({
       userId: auth.user.id,
       action: AuditAction.DELETE_USER,
       resourceType: "Users",
       resourceId: id,
-      metadata: { email: target.email },
+      metadata: { email: target.email, softDelete: true },
       request,
     });
 
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, deactivated: true });
   } catch (error) {
     return handleApiError(error);
   }

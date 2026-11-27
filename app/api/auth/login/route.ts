@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       password,
     );
 
-    if (!user || !validPassword || !user.isActive) {
+    if (!user || !validPassword || !user.isActive || user.deletedAt) {
       await recordFailedLogin(email, ipAddress);
       await recordAudit({
         userId: user?.id ?? null,

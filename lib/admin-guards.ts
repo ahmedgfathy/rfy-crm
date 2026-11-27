@@ -34,6 +34,7 @@ export async function assertNotLastActiveAdmin(userId: string) {
   const activeAdmins = await db.user.count({
     where: {
       isActive: true,
+      deletedAt: null,
       roles: { some: { role: { name: "ADMIN" } } },
     },
   });

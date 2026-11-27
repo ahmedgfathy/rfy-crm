@@ -107,5 +107,8 @@ export async function requireApiAuth(
 }
 
 export async function userExists(userId: string) {
-  return db.user.findUnique({ where: { id: userId }, select: { id: true } });
+  return db.user.findFirst({
+    where: { id: userId, deletedAt: null },
+    select: { id: true },
+  });
 }

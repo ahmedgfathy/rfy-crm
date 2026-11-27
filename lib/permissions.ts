@@ -1,5 +1,6 @@
 /** Pure RBAC definitions shared by the app and the seed script (no DB access). */
 export const PERMISSION_KEYS = [
+  // Identity and access
   "users.view",
   "users.create",
   "users.update",
@@ -10,6 +11,39 @@ export const PERMISSION_KEYS = [
   "roles.delete",
   "audit.view",
   "profile.view",
+  // Customers
+  "customers.view",
+  "customers.create",
+  "customers.update",
+  "customers.delete",
+  // Suppliers and carriers
+  "suppliers.view",
+  "suppliers.create",
+  "suppliers.update",
+  "suppliers.delete",
+  // Shipments
+  "shipments.view",
+  "shipments.create",
+  "shipments.update",
+  "shipments.delete",
+  "shipments.manage_status",
+  // Tracking
+  "tracking.view",
+  "tracking.manage",
+  // Documents
+  "documents.view",
+  "documents.upload",
+  "documents.download",
+  "documents.delete",
+  // Finance
+  "finance.view",
+  "finance.manage",
+  // Reporting
+  "reports.view",
+  "reports.export",
+  // Notifications
+  "notifications.view",
+  "notifications.manage",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
@@ -18,13 +52,38 @@ export const PERMISSION_DESCRIPTIONS: Record<PermissionKey, string> = {
   "users.view": "View users and their roles",
   "users.create": "Create users",
   "users.update": "Update users and assign roles",
-  "users.delete": "Delete users",
+  "users.delete": "Deactivate users and preserve history",
   "roles.view": "View roles and permissions",
   "roles.create": "Create roles",
   "roles.update": "Update roles and their permissions",
   "roles.delete": "Delete roles",
   "audit.view": "View the audit trail",
   "profile.view": "View own profile",
+  "customers.view": "View customers and their history",
+  "customers.create": "Create customers",
+  "customers.update": "Update customers, contacts and addresses",
+  "customers.delete": "Deactivate customers",
+  "suppliers.view": "View suppliers, carriers and providers",
+  "suppliers.create": "Create suppliers and carriers",
+  "suppliers.update": "Update suppliers and carriers",
+  "suppliers.delete": "Deactivate suppliers and carriers",
+  "shipments.view": "View shipments",
+  "shipments.create": "Create shipments",
+  "shipments.update": "Update shipment details",
+  "shipments.delete": "Cancel or deactivate shipments",
+  "shipments.manage_status": "Change shipment status",
+  "tracking.view": "View shipment tracking events",
+  "tracking.manage": "Add and update tracking events",
+  "documents.view": "View document metadata",
+  "documents.upload": "Upload documents",
+  "documents.download": "Download documents",
+  "documents.delete": "Delete documents",
+  "finance.view": "View invoices, payments and expenses",
+  "finance.manage": "Create and update financial records",
+  "reports.view": "View operational and financial reports",
+  "reports.export": "Export reports",
+  "notifications.view": "View own notifications",
+  "notifications.manage": "Manage notification rules",
 };
 
 export const BUILTIN_ROLES = ["ADMIN", "MANAGER", "USER"] as const;
@@ -33,8 +92,30 @@ export type BuiltinRole = (typeof BUILTIN_ROLES)[number];
 /** Default permissions installed by the seed script. */
 export const DEFAULT_ROLE_PERMISSIONS: Record<BuiltinRole, PermissionKey[]> = {
   ADMIN: [...PERMISSION_KEYS],
-  MANAGER: ["users.view", "users.update", "profile.view"],
-  USER: ["profile.view"],
+  MANAGER: [
+    "users.view",
+    "users.update",
+    "profile.view",
+    "customers.view",
+    "customers.create",
+    "customers.update",
+    "suppliers.view",
+    "suppliers.create",
+    "suppliers.update",
+    "shipments.view",
+    "shipments.create",
+    "shipments.update",
+    "shipments.manage_status",
+    "tracking.view",
+    "tracking.manage",
+    "documents.view",
+    "documents.upload",
+    "documents.download",
+    "finance.view",
+    "reports.view",
+    "notifications.view",
+  ],
+  USER: ["profile.view", "shipments.view", "tracking.view", "notifications.view"],
 };
 
 export function isPermissionKey(value: string): value is PermissionKey {

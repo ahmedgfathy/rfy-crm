@@ -1,9 +1,8 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
 # ==========================================
-# RFY - Next.js + Nginx WSL Setup
+# RFY - Next.js + Nginx production setup (WSL)
 # URL: http://localhost
 # ==========================================
 
@@ -17,21 +16,17 @@ echo "======================================"
 echo "  RFY Next.js + Nginx Setup"
 echo "======================================"
 
-# Check project
 if [[ ! -f "$PROJECT_DIR/package.json" ]]; then
     echo "ERROR: package.json not found."
     echo "Run this script inside your Next.js project."
     exit 1
 fi
 
-# Load NVM if installed
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-
 if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     source "$NVM_DIR/nvm.sh"
 fi
 
-# Check Node and pnpm
 if ! command -v node >/dev/null 2>&1; then
     echo "ERROR: Node.js is not installed."
     exit 1
@@ -45,24 +40,37 @@ fi
 echo "Node: $(node -v)"
 echo "pnpm: $(pnpm -v)"
 
-# Install Nginx
-echo "[1/6] Installing Nginx..."
+cd "$PROJECT_DIR"
 
+echo "[1/7] Installing Nginx..."
 sudo apt-get update
 sudo apt-get install -y nginx curl
 
-# Install project dependencies
-echo "[2/6] Installing project dependencies..."
+echo "[2/7] Installing project dependencies..."
+pnpm install --frozen-lockfile
 
-cd "$PROJECT_DIR"
-pnpm install
+echo "[3/7] Backing up the database (if present)..."
+if [[ -f "$PROJECT_DIR/prisma/dev.db" ]]; then
+    "$PROJECT_DIR/scripts/backup-db.sh" "$PROJECT_DIR/backups"
+else
+    echo "No database yet; it will be created by migrations."
+fi
 
-# Configure Next.js for local development
-echo "[3/6] Configuring Next.js..."
+echo "[4/7] Applying migrations and syncing permissions..."
+pnpm prisma generate
+pnpm prisma migrate deploy
+pnpm db:sync-rbac
 
-# Create Nginx reverse proxy configuration
-echo "[4/6] Configuring Nginx..."
+if [[ -z "${ADMIN_EMAIL:-}" ]]; then
+    echo "NOTE: ADMIN_EMAIL is not set. If this is a fresh install, create the"
+    echo "      first administrator afterwards with:"
+    echo "      ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm db:seed"
+fi
 
+echo "[5/7] Building the production bundle..."
+pnpm build
+
+echo "[6/7] Configuring Nginx..."
 sudo tee "/etc/nginx/sites-available/$PROJECT_NAME" > /dev/null <<EOF
 server {
     listen 127.0.0.1:${NGINX_PORT};
@@ -80,45 +88,35 @@ server {
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
 
-        # WebSocket / Next.js development HMR
-        proxy_set_header Upgrade \$http_upgrade;
-        proxy_set_header Connection "upgrade";
-
         proxy_buffering off;
         proxy_read_timeout 300s;
     }
 }
 EOF
 
-# Enable site
 sudo ln -sfn \
     "/etc/nginx/sites-available/$PROJECT_NAME" \
     "/etc/nginx/sites-enabled/$PROJECT_NAME"
-
-# Disable default site
 sudo rm -f /etc/nginx/sites-enabled/default
-
-# Validate configuration
 sudo nginx -t
 
-# Configure Next.js startup service
-echo "[5/6] Configuring Next.js startup..."
-
+echo "[7/7] Configuring the Next.js service..."
 if [[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
-
     sudo tee "/etc/systemd/system/${SERVICE_NAME}.service" > /dev/null <<EOF
 [Unit]
-Description=RFY Next.js Development Server
+Description=RFY Next.js Production Server
 After=network.target
 
 [Service]
 Type=simple
 User=${USER}
 WorkingDirectory=${PROJECT_DIR}
+Environment=NODE_ENV=production
 Environment=HOME=${HOME}
 Environment=NVM_DIR=${NVM_DIR}
 Environment=PATH=${PATH}
-ExecStart=/bin/bash -lc 'source "\$NVM_DIR/nvm.sh" && cd "${PROJECT_DIR}" && pnpm dev --hostname 127.0.0.1 --port ${APP_PORT}'
+EnvironmentFile=-${PROJECT_DIR}/.env
+ExecStart=/bin/bash -lc 'source "\$NVM_DIR/nvm.sh" && cd "${PROJECT_DIR}" && pnpm start --hostname 127.0.0.1 --port ${APP_PORT}'
 Restart=always
 RestartSec=5
 
@@ -129,9 +127,7 @@ EOF
     sudo systemctl daemon-reload
     sudo systemctl enable "$SERVICE_NAME"
     sudo systemctl restart "$SERVICE_NAME"
-
 else
-
     echo "Systemd is not enabled. Using background startup."
 
     PID_FILE="$HOME/.${SERVICE_NAME}.pid"
@@ -144,15 +140,12 @@ else
         fi
     fi
 
-    nohup bash -lc \
-        'source "$HOME/.nvm/nvm.sh" && cd "'"$PROJECT_DIR"'" && pnpm dev --hostname 127.0.0.1 --port '"$APP_PORT"'' \
+    NODE_ENV=production nohup bash -lc \
+        'source "$HOME/.nvm/nvm.sh" && cd "'"$PROJECT_DIR"'" && NODE_ENV=production pnpm start --hostname 127.0.0.1 --port '"$APP_PORT"'' \
         > "$LOG_FILE" 2>&1 &
 
     echo $! > "$PID_FILE"
 fi
-
-# Start/reload Nginx
-echo "[6/6] Starting Nginx..."
 
 if command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
     sudo systemctl enable nginx
@@ -165,14 +158,8 @@ echo ""
 echo "======================================"
 echo "  SETUP COMPLETE"
 echo "======================================"
-echo ""
 echo "Project: $PROJECT_DIR"
-echo "Node: $(node -v)"
-echo "pnpm: $(pnpm -v)"
-echo ""
-echo "Next.js: http://127.0.0.1:${APP_PORT}"
+echo "Next.js: http://127.0.0.1:${APP_PORT} (production)"
 echo "Nginx:   http://localhost"
-echo ""
-echo "Open: http://localhost"
-echo ""
+echo "Backups: $PROJECT_DIR/backups"
 echo "======================================"

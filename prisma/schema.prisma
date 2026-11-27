@@ -8,17 +8,24 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String    @id @default(cuid())
+  email        String    @unique
   name         String?
   passwordHash String
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isActive     Boolean   @default(true)
+  deletedAt    DateTime? @map("deleted_at")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  roles     UserRole[]
-  sessions  Session[]
-  auditLogs AuditLog[]
+  roles           UserRole[]
+  sessions        Session[]
+  auditLogs       AuditLog[]
+  customersCreated Customer[]      @relation("CustomerCreatedBy")
+  shipmentsCreated Shipment[]      @relation("ShipmentCreatedBy")
+  shipmentsAssigned Shipment[]     @relation("ShipmentAssignedTo")
+  shipmentEvents   ShipmentEvent[] @relation("ShipmentEventCreatedBy")
+
+  @@index([deletedAt])
 }
 
 model Role {
@@ -111,4 +118,164 @@ model LoginAttempt {
 
   @@index([scope, createdAt])
   @@map("login_attempts")
+}
+
+model Customer {
+  id                     String    @id @default(cuid())
+  code                   String    @unique
+  type                   String    @default("COMPANY")
+  name                   String
+  companyName            String?   @map("company_name")
+  email                  String?
+  phone                  String?
+  taxNumber              String?   @map("tax_number")
+  commercialRegistration String?   @map("commercial_registration")
+  status                 String    @default("ACTIVE")
+  notes                  String?
+  createdById            String?   @map("created_by_id")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+  deletedAt              DateTime? @map("deleted_at")
+
+  createdBy User?             @relation("CustomerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  contacts  CustomerContact[]
+  addresses CustomerAddress[]
+  shipments Shipment[]
+
+  @@index([name])
+  @@index([status])
+  @@index([deletedAt])
+  @@index([createdAt])
+  @@map("customers")
+}
+
+model CustomerContact {
+  id         String   @id @default(cuid())
+  customerId String   @map("customer_id")
+  name       String
+  title      String?
+  email      String?
+  phone      String?
+  isPrimary  Boolean  @default(false) @map("is_primary")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_contacts")
+}
+
+model CustomerAddress {
+  id         String   @id @default(cuid())
+  customerId String   @map("customer_id")
+  type       String   @default("SHIPPING")
+  label      String?
+  line1      String
+  line2      String?
+  city       String?
+  state      String?
+  postalCode String?  @map("postal_code")
+  country    String?
+  isPrimary  Boolean  @default(false) @map("is_primary")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_addresses")
+}
+
+model Supplier {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  type        String    @default("SUPPLIER")
+  name        String
+  contactName String?   @map("contact_name")
+  email       String?
+  phone       String?
+  address     String?
+  taxNumber   String?   @map("tax_number")
+  status      String    @default("ACTIVE")
+  notes       String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  shipments Shipment[]
+
+  @@index([name])
+  @@index([type])
+  @@index([status])
+  @@index([deletedAt])
+  @@map("suppliers")
+}
+
+model Shipment {
+  id                  String    @id @default(cuid())
+  reference           String    @unique
+  customerId          String    @map("customer_id")
+  supplierId          String?   @map("supplier_id")
+  status              String    @default("DRAFT")
+  transportMode       String    @default("AIR") @map("transport_mode")
+  shipmentType        String    @default("GENERAL") @map("shipment_type")
+  originCountry       String?   @map("origin_country")
+  originCity          String?   @map("origin_city")
+  destinationCountry  String?   @map("destination_country")
+  destinationCity     String?   @map("destination_city")
+  cargoDescription    String?   @map("cargo_description")
+  packages            Int       @default(0)
+  quantity            Int       @default(0)
+  weightKg            Float     @default(0) @map("weight_kg")
+  volumeM3            Float     @default(0) @map("volume_m3")
+  dimensions          String?
+  shipperName         String?   @map("shipper_name")
+  shipperAddress      String?   @map("shipper_address")
+  consigneeName       String?   @map("consignee_name")
+  consigneeAddress    String?   @map("consignee_address")
+  assignedToId        String?   @map("assigned_to_id")
+  createdById         String?   @map("created_by_id")
+  estimatedPickupAt   DateTime? @map("estimated_pickup_at")
+  estimatedDeliveryAt DateTime? @map("estimated_delivery_at")
+  actualPickupAt      DateTime? @map("actual_pickup_at")
+  actualDeliveryAt    DateTime? @map("actual_delivery_at")
+  notes               String?
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  customer   Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  supplier   Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  assignedTo User?           @relation("ShipmentAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy  User?           @relation("ShipmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  events     ShipmentEvent[]
+
+  @@index([customerId])
+  @@index([supplierId])
+  @@index([status])
+  @@index([transportMode])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("shipments")
+}
+
+model ShipmentEvent {
+  id                String   @id @default(cuid())
+  shipmentId        String   @map("shipment_id")
+  status            String?
+  eventAt           DateTime @default(now()) @map("event_at")
+  location          String?
+  description       String
+  isCustomerVisible Boolean  @default(false) @map("is_customer_visible")
+  source            String   @default("MANUAL")
+  createdById       String?  @map("created_by_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  shipment  Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation("ShipmentEventCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([shipmentId, eventAt])
+  @@index([status])
+  @@map("shipment_events")
 }

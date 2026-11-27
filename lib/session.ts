@@ -62,7 +62,7 @@ export async function validateSession(token: string) {
     return null;
   }
 
-  if (!session.user.isActive) {
+  if (!session.user.isActive || session.user.deletedAt) {
     return null;
   }
 

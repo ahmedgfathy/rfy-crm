@@ -12,9 +12,12 @@ export async function listUsers(input: {
   const pageSize = input.pageSize ?? 10;
   const search = input.search?.trim();
 
-  const where = search
-    ? { OR: [{ email: { contains: search } }, { name: { contains: search } }] }
-    : {};
+  const where = {
+    deletedAt: null,
+    ...(search
+      ? { OR: [{ email: { contains: search } }, { name: { contains: search } }] }
+      : {}),
+  };
 
   const [total, users] = await Promise.all([
     db.user.count({ where }),

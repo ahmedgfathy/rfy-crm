@@ -4,13 +4,7 @@ import argon2 from "argon2";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient, type Prisma } from "../generated/prisma/client";
 import { resolveDatabaseUrl } from "../lib/db-url";
-import {
-  BUILTIN_ROLES,
-  DEFAULT_ROLE_PERMISSIONS,
-  PERMISSION_DESCRIPTIONS,
-  PERMISSION_KEYS,
-  type BuiltinRole,
-} from "../lib/permissions";
+import { syncPermissionsAndBuiltinRoles } from "../lib/rbac-sync";
 import { passwordSchema } from "../lib/validation";
 
 const db = new PrismaClient({
@@ -18,12 +12,6 @@ const db = new PrismaClient({
     url: resolveDatabaseUrl(process.env.DATABASE_URL),
   }),
 });
-
-const ROLE_DESCRIPTIONS: Record<BuiltinRole, string> = {
-  ADMIN: "Full access to users, roles and audit logs",
-  MANAGER: "Can view and update users",
-  USER: "Basic access to own profile",
-};
 
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -39,31 +27,7 @@ async function main() {
     );
   }
 
-  const permissionIds = new Map<string, string>();
-  for (const key of PERMISSION_KEYS) {
-    const permission = await db.permission.upsert({
-      where: { key },
-      update: { description: PERMISSION_DESCRIPTIONS[key] },
-      create: { key, description: PERMISSION_DESCRIPTIONS[key] },
-    });
-    permissionIds.set(key, permission.id);
-  }
-
-  for (const name of BUILTIN_ROLES) {
-    const role = await db.role.upsert({
-      where: { name },
-      update: { isSystem: true, description: ROLE_DESCRIPTIONS[name] },
-      create: { name, isSystem: true, description: ROLE_DESCRIPTIONS[name] },
-    });
-
-    await db.rolePermission.deleteMany({ where: { roleId: role.id } });
-    await db.rolePermission.createMany({
-      data: DEFAULT_ROLE_PERMISSIONS[name].map((key) => ({
-        roleId: role.id,
-        permissionId: permissionIds.get(key)!,
-      })),
-    });
-  }
+  await syncPermissionsAndBuiltinRoles(db);
 
   const adminRole = await db.role.findUniqueOrThrow({ where: { name: "ADMIN" } });
   const existingUser = await db.user.findUnique({ where: { email } });

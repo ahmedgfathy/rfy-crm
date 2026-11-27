@@ -12,8 +12,11 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx scripts/seed.ts",
+    "db:sync-rbac": "tsx scripts/sync-rbac.ts",
     "db:studio": "prisma studio",
-    "db:setup": "prisma generate && prisma migrate deploy && tsx scripts/seed.ts",
+    "db:setup": "prisma generate && prisma migrate deploy && tsx scripts/sync-rbac.ts && tsx scripts/seed.ts",
+    "db:backup": "./scripts/backup-db.sh",
+    "test": "node --import tsx --test tests/*.test.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

@@ -6,6 +6,9 @@ import { hasPermission, type PermissionKey } from "@/lib/permissions";
 
 const NAV: Array<{ href: string; label: string; permission?: PermissionKey }> = [
   { href: "/dashboard", label: "Overview" },
+  { href: "/customers", label: "Customers", permission: "customers.view" },
+  { href: "/suppliers", label: "Suppliers", permission: "suppliers.view" },
+  { href: "/shipments", label: "Shipments", permission: "shipments.view" },
   { href: "/users", label: "Users", permission: "users.view" },
   { href: "/roles", label: "Roles", permission: "roles.view" },
   { href: "/audit-logs", label: "Audit logs", permission: "audit.view" },
