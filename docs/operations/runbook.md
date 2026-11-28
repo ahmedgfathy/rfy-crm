@@ -54,6 +54,9 @@ Deactivation sets `isActive=false`, `deletedAt`, revokes all sessions, and write
 
 ## Troubleshooting
 
+- `Cannot read properties of undefined (reading 'count')` after a schema change —
+  the long-running `next dev` process still holds the previous generated Prisma
+  client in memory. Run `pnpm prisma generate` and **restart** `pnpm dev`.
 - `SQLITE_CONSTRAINT_TRIGGER audit logs are immutable` — code tried to update or
   delete an audit row, or hard-delete a referenced user. Use soft deletion.
 - `P2002` on create — duplicate unique `code`/`reference`/`email`; retry with a new

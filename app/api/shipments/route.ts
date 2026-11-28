@@ -45,7 +45,9 @@ export async function POST(request: Request) {
     await Promise.all([
       assertCustomerExists(input.customerId),
       assertSupplierExists(input.supplierId),
+      assertSupplierExists(input.customsBrokerId),
       assertAssigneeExists(input.assignedToId),
+      assertAssigneeExists(input.operationsOwnerId),
     ]);
 
     const reference = input.reference?.trim() || generateShipmentReference();
@@ -55,6 +57,24 @@ export async function POST(request: Request) {
         reference,
         customerId: input.customerId,
         supplierId: input.supplierId ?? null,
+        direction: input.direction,
+        incoterms: input.incoterms ?? null,
+        hsCode: input.hsCode ?? null,
+        commodityCategory: input.commodityCategory ?? null,
+        goodsValueMinor:
+          input.goodsValue != null ? Math.round(input.goodsValue * 100) : null,
+        goodsCurrency: input.goodsCurrency ?? "EGP",
+        acidNumber: input.acidNumber ?? null,
+        acidIssuedAt: input.acidIssuedAt ?? null,
+        acidStatus: input.acidStatus,
+        nafezaReference: input.nafezaReference ?? null,
+        ucReference: input.ucReference ?? null,
+        portOfLoading: input.portOfLoading ?? null,
+        portOfDischarge: input.portOfDischarge ?? null,
+        terminal: input.terminal ?? null,
+        deliveryLocation: input.deliveryLocation ?? null,
+        customsBrokerId: input.customsBrokerId ?? null,
+        operationsOwnerId: input.operationsOwnerId ?? null,
         transportMode: input.transportMode,
         shipmentType: input.shipmentType,
         originCountry: input.originCountry ?? null,

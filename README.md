@@ -11,9 +11,16 @@ customers, suppliers, shipments and tracking.
 | Identity (users, roles, sessions, audit) | Implemented | `/users`, `/roles`, `/audit-logs`, `/profile` |
 | Customers (contacts, addresses) | Implemented | `/customers` |
 | Suppliers & carriers | Implemented | `/suppliers` |
-| Shipments (lifecycle, assignment, cargo) | Implemented | `/shipments` |
-| Tracking timeline | Implemented | shipment detail |
-| Documents, finance, reports, notifications | Planned | — |
+| Shipments (job lifecycle, assignment, cargo) | Implemented | `/shipments` |
+| Freight forwarding (bookings, B/L, containers, FCL/LCL) | Implemented | `/freight`, shipment workspace |
+| Egyptian customs clearance (stages, inspections, payments, release) | Implemented | `/customs`, shipment workspace |
+| Transportation (orders, trips, POD) and fleet | Implemented | `/transport`, `/fleet` |
+| Warehousing (warehouses, receipts, handling, issues) | Implemented | `/fleet`, shipment workspace |
+| Documents (checklist, validation, references) | Implemented | shipment workspace |
+| Costs, revenue, invoices, shipment profitability | Implemented | shipment workspace |
+| Reports and notifications | Planned | — |
+
+Domain rules, statuses and API reference: `docs/modules/logistics-workflow.md`.
 
 Detailed docs: `docs/architecture/`, `docs/database/`, `docs/modules/`,
 `docs/deployment/`, `docs/operations/`.
@@ -76,6 +83,10 @@ Useful commands:
 | `pnpm db:backup` | Verified SQLite backup into `backups/` |
 | `./scripts/api-examples.sh` | cURL walkthrough including logistics flow |
 
+> After changing `prisma/schema.prisma`, run `pnpm prisma generate` **and restart**
+> `pnpm dev`. A running dev server keeps the old Prisma client in memory, which
+> surfaces as `Cannot read properties of undefined (reading 'count')`.
+
 ## Database
 
 `prisma/schema.prisma` defines:
@@ -90,8 +101,16 @@ Useful commands:
 | `login_attempts` | Failed-login window for rate limiting |
 | `customers` / `customer_contacts` / `customer_addresses` | Customer registry |
 | `suppliers` | Suppliers, carriers, forwarders, brokers |
-| `shipments` | Operational shipment record |
-| `shipment_events` | Tracking timeline and status history |
+| `shipments` | Job record with six independent status dimensions |
+| `shipment_events` | Categorised timeline and status history |
+| `freight_bookings` / `containers` | Master movements, B/L data, containers |
+| `customs_clearance_cases` + declarations, inspections, payments, procedures | Customs workflow |
+| `regulatory_requirements` | Configurable per-commodity document requirements |
+| `transport_orders` / `transport_stops` / `delivery_proofs` | Local transport lifecycle |
+| `vehicles` / `drivers` | Fleet with licence and permit validity |
+| `warehouses` / `warehouse_movements` | Storage and handling |
+| `shipment_documents` | Document metadata, validation and file references |
+| `shipment_costs` / `shipment_revenues` / `shipment_invoices` | Costs, revenue and invoices in minor units |
 
 Prisma 7 uses a driver adapter, so `prisma.config.ts` and `lib/db.ts` both resolve
 `DATABASE_URL` with `lib/db-url.ts` to the same absolute SQLite file.
@@ -114,11 +133,15 @@ roles cannot be deleted and `ADMIN` always keeps all permissions.
 
 ## Shipment lifecycle
 
-`DRAFT → BOOKED → PICKED_UP → IN_TRANSIT → CUSTOMS_CLEARANCE → OUT_FOR_DELIVERY →
-DELIVERED`, with `ON_HOLD`, `DELAYED`, `CANCELLED` and `RETURNED` branches.
-Transitions are validated server-side in `lib/shipment-status.ts`; illegal moves
-return `409` with the allowed next states. Each change appends a `ShipmentEvent`
-and an audit record.
+The job milestone is `DRAFT → BOOKED → PICKED_UP → IN_TRANSIT → CUSTOMS_CLEARANCE →
+OUT_FOR_DELIVERY → DELIVERED`, with `ON_HOLD`, `DELAYED`, `CANCELLED` and `RETURNED`
+branches. Transitions are validated server-side in `lib/shipment-status.ts`; illegal
+moves return `409` with the allowed next states.
+
+The job is not the whole story: freight, customs, transport, warehouse, documents
+and finance each have an independent status dimension derived from their own
+records (`lib/workflow-sync.ts`). A vessel can arrive while customs is still under
+inspection, and customs can be released before a truck is assigned.
 
 ## API
 

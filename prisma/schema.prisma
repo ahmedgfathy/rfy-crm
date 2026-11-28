@@ -1,3 +1,10 @@
+// RFY logistics schema.
+//
+// Money is stored as integer minor units (EGP piastres / currency cents) to keep
+// financial arithmetic exact; `fxRate` converts a foreign amount to EGP.
+// Status fields are plain strings validated in `lib/logistics.ts` and
+// `lib/workflow.ts`, following the existing project convention.
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -17,13 +24,21 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  roles           UserRole[]
-  sessions        Session[]
-  auditLogs       AuditLog[]
-  customersCreated Customer[]      @relation("CustomerCreatedBy")
-  shipmentsCreated Shipment[]      @relation("ShipmentCreatedBy")
-  shipmentsAssigned Shipment[]     @relation("ShipmentAssignedTo")
-  shipmentEvents   ShipmentEvent[] @relation("ShipmentEventCreatedBy")
+  roles             UserRole[]
+  sessions          Session[]
+  auditLogs         AuditLog[]
+  customersCreated  Customer[]             @relation("CustomerCreatedBy")
+  shipmentsCreated  Shipment[]             @relation("ShipmentCreatedBy")
+  shipmentsAssigned Shipment[]             @relation("ShipmentAssignedTo")
+  shipmentsOwned    Shipment[]             @relation("ShipmentOperationsOwner")
+  shipmentEvents    ShipmentEvent[]        @relation("ShipmentEventCreatedBy")
+  customsCases      CustomsClearanceCase[] @relation("CustomsCaseCreatedBy")
+  customsValuations CustomsClearanceCase[] @relation("CustomsValuationAssessedBy")
+  customsProcedures CustomsProcedure[]     @relation("CustomsProcedureCompletedBy")
+  documentsUploaded ShipmentDocument[]     @relation("DocumentUploadedBy")
+  transportOrders   TransportOrder[]       @relation("TransportOrderCreatedBy")
+  costsCreated      ShipmentCost[]         @relation("ShipmentCostCreatedBy")
+  invoicesCreated   ShipmentInvoice[]      @relation("InvoiceCreatedBy")
 
   @@index([deletedAt])
 }
@@ -141,6 +156,7 @@ model Customer {
   contacts  CustomerContact[]
   addresses CustomerAddress[]
   shipments Shipment[]
+  invoices  ShipmentInvoice[]
 
   @@index([name])
   @@index([status])
@@ -203,7 +219,16 @@ model Supplier {
   updatedAt   DateTime  @updatedAt @map("updated_at")
   deletedAt   DateTime? @map("deleted_at")
 
-  shipments Shipment[]
+  shipments           Shipment[]
+  shipmentsAsBroker   Shipment[]             @relation("ShipmentCustomsBroker")
+  bookingsAsCarrier   FreightBooking[]       @relation("BookingCarrier")
+  bookingsAsForwarder FreightBooking[]       @relation("BookingForwarder")
+  customsCases        CustomsClearanceCase[] @relation("CustomsCaseBroker")
+  transportOrders     TransportOrder[]       @relation("TransportOrderCompany")
+  vehicles            Vehicle[]
+  drivers             Driver[]
+  costs               ShipmentCost[]
+  invoices            ShipmentInvoice[]
 
   @@index([name])
   @@index([type])
@@ -213,48 +238,104 @@ model Supplier {
 }
 
 model Shipment {
-  id                  String    @id @default(cuid())
-  reference           String    @unique
-  customerId          String    @map("customer_id")
-  supplierId          String?   @map("supplier_id")
-  status              String    @default("DRAFT")
-  transportMode       String    @default("AIR") @map("transport_mode")
-  shipmentType        String    @default("GENERAL") @map("shipment_type")
-  originCountry       String?   @map("origin_country")
-  originCity          String?   @map("origin_city")
-  destinationCountry  String?   @map("destination_country")
-  destinationCity     String?   @map("destination_city")
-  cargoDescription    String?   @map("cargo_description")
-  packages            Int       @default(0)
-  quantity            Int       @default(0)
-  weightKg            Float     @default(0) @map("weight_kg")
-  volumeM3            Float     @default(0) @map("volume_m3")
-  dimensions          String?
-  shipperName         String?   @map("shipper_name")
-  shipperAddress      String?   @map("shipper_address")
-  consigneeName       String?   @map("consignee_name")
-  consigneeAddress    String?   @map("consignee_address")
-  assignedToId        String?   @map("assigned_to_id")
-  createdById         String?   @map("created_by_id")
+  id         String  @id @default(cuid())
+  reference  String  @unique
+  customerId String  @map("customer_id")
+  supplierId String? @map("supplier_id")
+
+  direction     String @default("IMPORT")
+  status        String @default("DRAFT")
+  transportMode String @default("AIR") @map("transport_mode")
+  shipmentType  String @default("GENERAL") @map("shipment_type")
+
+  incoterms         String?
+  hsCode            String? @map("hs_code")
+  commodityCategory String? @map("commodity_category")
+  goodsValueMinor   Int?    @map("goods_value_minor")
+  goodsCurrency     String  @default("EGP") @map("goods_currency")
+
+  acidNumber      String?   @map("acid_number")
+  acidIssuedAt    DateTime? @map("acid_issued_at")
+  acidStatus      String    @default("NOT_REQUIRED") @map("acid_status")
+  nafezaReference String?   @map("nafeza_reference")
+  ucReference     String?   @map("uc_reference")
+
+  portOfLoading      String? @map("port_of_loading")
+  portOfDischarge    String? @map("port_of_discharge")
+  terminal           String?
+  originCountry      String? @map("origin_country")
+  originCity         String? @map("origin_city")
+  destinationCountry String? @map("destination_country")
+  destinationCity    String? @map("destination_city")
+  deliveryLocation   String? @map("delivery_location")
+
+  cargoDescription String? @map("cargo_description")
+  packages         Int     @default(0)
+  quantity         Int     @default(0)
+  weightKg         Float   @default(0) @map("weight_kg")
+  volumeM3         Float   @default(0) @map("volume_m3")
+  dimensions       String?
+
+  shipperName      String? @map("shipper_name")
+  shipperAddress   String? @map("shipper_address")
+  consigneeName    String? @map("consignee_name")
+  consigneeAddress String? @map("consignee_address")
+
+  customsBrokerId   String? @map("customs_broker_id")
+  operationsOwnerId String? @map("operations_owner_id")
+  assignedToId      String? @map("assigned_to_id")
+  createdById       String? @map("created_by_id")
+  freightBookingId  String? @map("freight_booking_id")
+
+  // Independent operational status dimensions.
+  freightStatus   String @default("NOT_STARTED") @map("freight_status")
+  customsStatus   String @default("NOT_STARTED") @map("customs_status")
+  transportStatus String @default("NOT_STARTED") @map("transport_status")
+  warehouseStatus String @default("NOT_STARTED") @map("warehouse_status")
+  documentStatus  String @default("PENDING") @map("document_status")
+  financeStatus   String @default("OPEN") @map("finance_status")
+
   estimatedPickupAt   DateTime? @map("estimated_pickup_at")
   estimatedDeliveryAt DateTime? @map("estimated_delivery_at")
   actualPickupAt      DateTime? @map("actual_pickup_at")
   actualDeliveryAt    DateTime? @map("actual_delivery_at")
-  notes               String?
-  createdAt           DateTime  @default(now()) @map("created_at")
-  updatedAt           DateTime  @updatedAt @map("updated_at")
-  deletedAt           DateTime? @map("deleted_at")
+  closedAt            DateTime? @map("closed_at")
 
-  customer   Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  supplier   Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
-  assignedTo User?           @relation("ShipmentAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
-  createdBy  User?           @relation("ShipmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  events     ShipmentEvent[]
+  notes     String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  customer        Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  supplier        Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  customsBroker   Supplier?       @relation("ShipmentCustomsBroker", fields: [customsBrokerId], references: [id], onDelete: SetNull)
+  operationsOwner User?           @relation("ShipmentOperationsOwner", fields: [operationsOwnerId], references: [id], onDelete: SetNull)
+  assignedTo      User?           @relation("ShipmentAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy       User?           @relation("ShipmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  freightBooking  FreightBooking? @relation(fields: [freightBookingId], references: [id], onDelete: SetNull)
+
+  events             ShipmentEvent[]
+  customsCase        CustomsClearanceCase?
+  transportOrders    TransportOrder[]
+  documents          ShipmentDocument[]
+  costs              ShipmentCost[]
+  revenues           ShipmentRevenue[]
+  invoices           ShipmentInvoice[]
+  containers         Container[]
+  warehouseMovements WarehouseMovement[]
 
   @@index([customerId])
   @@index([supplierId])
   @@index([status])
+  @@index([direction])
   @@index([transportMode])
+  @@index([freightStatus])
+  @@index([customsStatus])
+  @@index([transportStatus])
+  @@index([documentStatus])
+  @@index([financeStatus])
+  @@index([acidNumber])
+  @@index([freightBookingId])
   @@index([createdAt])
   @@index([deletedAt])
   @@map("shipments")
@@ -263,10 +344,13 @@ model Shipment {
 model ShipmentEvent {
   id                String   @id @default(cuid())
   shipmentId        String   @map("shipment_id")
+  category          String   @default("GENERAL")
   status            String?
   eventAt           DateTime @default(now()) @map("event_at")
   location          String?
   description       String
+  referenceType     String?  @map("reference_type")
+  referenceId       String?  @map("reference_id")
   isCustomerVisible Boolean  @default(false) @map("is_customer_visible")
   source            String   @default("MANUAL")
   createdById       String?  @map("created_by_id")
@@ -277,5 +361,600 @@ model ShipmentEvent {
 
   @@index([shipmentId, eventAt])
   @@index([status])
+  @@index([category])
   @@map("shipment_events")
+}
+
+/**
+ * ------------------------------------------------------------------
+ */
+/**
+ * International freight forwarding
+ */
+/**
+ * ------------------------------------------------------------------
+ */
+
+model FreightBooking {
+  id        String @id @default(cuid())
+  reference String @unique
+  mode      String @default("FCL")
+  direction String @default("IMPORT")
+  status    String @default("DRAFT")
+
+  carrierId   String? @map("carrier_id")
+  forwarderId String? @map("forwarder_id")
+
+  bookingNumber  String? @map("booking_number")
+  masterBlNumber String? @map("master_bl_number")
+  houseBlNumber  String? @map("house_bl_number")
+  awbNumber      String? @map("awb_number")
+
+  vessel          String?
+  voyage          String?
+  flightNumber    String? @map("flight_number")
+  portOfLoading   String? @map("port_of_loading")
+  portOfDischarge String? @map("port_of_discharge")
+  terminal        String?
+
+  etd DateTime?
+  eta DateTime?
+  atd DateTime?
+  ata DateTime?
+
+  notes     String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  carrier   Supplier? @relation("BookingCarrier", fields: [carrierId], references: [id], onDelete: SetNull)
+  forwarder Supplier? @relation("BookingForwarder", fields: [forwarderId], references: [id], onDelete: SetNull)
+
+  shipments  Shipment[]
+  containers Container[]
+  costs      ShipmentCost[]
+
+  @@index([status])
+  @@index([mode])
+  @@index([direction])
+  @@index([deletedAt])
+  @@map("freight_bookings")
+}
+
+model Container {
+  id            String  @id @default(cuid())
+  bookingId     String  @map("booking_id")
+  shipmentId    String? @map("shipment_id")
+  number        String
+  sealNumber    String? @map("seal_number")
+  type          String  @default("DRY_20")
+  status        String  @default("PLANNED")
+  grossWeightKg Float?  @map("gross_weight_kg")
+  tareWeightKg  Float?  @map("tare_weight_kg")
+
+  gateOutAt        DateTime? @map("gate_out_at")
+  emptyReturnDueAt DateTime? @map("empty_return_due_at")
+  emptyReturnedAt  DateTime? @map("empty_returned_at")
+  notes            String?
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  booking         FreightBooking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  shipment        Shipment?        @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  transportOrders TransportOrder[]
+
+  @@unique([bookingId, number])
+  @@index([shipmentId])
+  @@index([status])
+  @@map("containers")
+}
+
+/**
+ * ------------------------------------------------------------------
+ */
+/**
+ * Egyptian customs clearance
+ */
+/**
+ * ------------------------------------------------------------------
+ */
+
+model CustomsClearanceCase {
+  id         String @id @default(cuid())
+  reference  String @unique
+  shipmentId String @unique @map("shipment_id")
+  type       String @default("IMPORT")
+  status     String @default("DRAFT")
+
+  brokerId          String? @map("broker_id")
+  customsOffice     String? @map("customs_office")
+  declarationNumber String? @map("declaration_number")
+  acidNumber        String? @map("acid_number")
+  ucReference       String? @map("uc_reference")
+  hsCode            String? @map("hs_code")
+
+  valuationAmountMinor  Int?      @map("valuation_amount_minor")
+  valuationCurrency     String?   @map("valuation_currency")
+  valuationSource       String?   @map("valuation_source")
+  valuationAssessedById String?   @map("valuation_assessed_by_id")
+  valuationAssessedAt   DateTime? @map("valuation_assessed_at")
+  preferentialTreatment String?   @map("preferential_treatment")
+
+  releasePermitReference String?   @map("release_permit_reference")
+  releasedAt             DateTime? @map("released_at")
+  portWithdrawalEligible Boolean   @default(false) @map("port_withdrawal_eligible")
+  withdrawnAt            DateTime? @map("withdrawn_at")
+
+  notes       String?
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  shipment            Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  broker              Supplier? @relation("CustomsCaseBroker", fields: [brokerId], references: [id], onDelete: SetNull)
+  createdBy           User?     @relation("CustomsCaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  valuationAssessedBy User?     @relation("CustomsValuationAssessedBy", fields: [valuationAssessedById], references: [id], onDelete: SetNull)
+
+  declarations CustomsDeclaration[]
+  inspections  CustomsInspection[]
+  payments     CustomsPayment[]
+  procedures   CustomsProcedure[]
+  documents    ShipmentDocument[]
+
+  @@index([status])
+  @@index([type])
+  @@index([deletedAt])
+  @@map("customs_clearance_cases")
+}
+
+model CustomsDeclaration {
+  id          String    @id @default(cuid())
+  caseId      String    @map("case_id")
+  number      String
+  type        String    @default("IMPORT")
+  status      String    @default("PREPARED")
+  submittedAt DateTime? @map("submitted_at")
+  acceptedAt  DateTime? @map("accepted_at")
+  notes       String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  case CustomsClearanceCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@unique([caseId, number])
+  @@index([caseId])
+  @@map("customs_declarations")
+}
+
+model CustomsInspection {
+  id              String    @id @default(cuid())
+  caseId          String    @map("case_id")
+  authority       String
+  status          String    @default("REQUESTED")
+  requestedAt     DateTime? @map("requested_at")
+  scheduledAt     DateTime? @map("scheduled_at")
+  inspectedAt     DateTime? @map("inspected_at")
+  result          String?
+  sampleReference String?   @map("sample_reference")
+  reportReference String?   @map("report_reference")
+  notes           String?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  case CustomsClearanceCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@index([status])
+  @@map("customs_inspections")
+}
+
+model CustomsPayment {
+  id               String    @id @default(cuid())
+  caseId           String    @map("case_id")
+  kind             String    @default("DUTIES")
+  reference        String?
+  receiptReference String?   @map("receipt_reference")
+  amountMinor      Int       @map("amount_minor")
+  currency         String    @default("EGP")
+  paidAt           DateTime? @map("paid_at")
+  paidTo           String?   @map("paid_to")
+  notes            String?
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  case CustomsClearanceCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@index([kind])
+  @@map("customs_payments")
+}
+
+model CustomsProcedure {
+  id            String    @id @default(cuid())
+  caseId        String    @map("case_id")
+  stage         String
+  status        String    @default("PENDING")
+  authority     String?
+  notes         String?
+  startedAt     DateTime? @map("started_at")
+  completedAt   DateTime? @map("completed_at")
+  completedById String?   @map("completed_by_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  case        CustomsClearanceCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  completedBy User?                @relation("CustomsProcedureCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+
+  @@unique([caseId, stage])
+  @@index([caseId])
+  @@index([status])
+  @@map("customs_procedures")
+}
+
+/**
+ * Configurable regulatory requirement per commodity category and direction.
+ */
+model RegulatoryRequirement {
+  id                String   @id @default(cuid())
+  commodityCategory String   @map("commodity_category")
+  direction         String   @default("IMPORT")
+  authority         String
+  documentType      String   @map("document_type")
+  isMandatory       Boolean  @default(true) @map("is_mandatory")
+  notes             String?
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@index([commodityCategory, direction, isActive])
+  @@map("regulatory_requirements")
+}
+
+/**
+ * ------------------------------------------------------------------
+ */
+/**
+ * Transportation
+ */
+/**
+ * ------------------------------------------------------------------
+ */
+
+model TransportOrder {
+  id          String  @id @default(cuid())
+  reference   String  @unique
+  shipmentId  String? @map("shipment_id")
+  status      String  @default("PENDING_ASSIGNMENT")
+  serviceType String  @default("PORT_TO_DOOR") @map("service_type")
+
+  transportCompanyId String? @map("transport_company_id")
+  vehicleId          String? @map("vehicle_id")
+  driverId           String? @map("driver_id")
+  containerId        String? @map("container_id")
+
+  pickupLocation   String  @map("pickup_location")
+  deliveryLocation String  @map("delivery_location")
+  cargoDescription String? @map("cargo_description")
+  weightKg         Float?  @map("weight_kg")
+
+  dispatchAt  DateTime? @map("dispatch_at")
+  pickupAt    DateTime? @map("pickup_at")
+  arrivalAt   DateTime? @map("arrival_at")
+  deliveredAt DateTime? @map("delivered_at")
+
+  delayReason           String? @map("delay_reason")
+  deliveryException     String? @map("delivery_exception")
+  exceptionDocumentedBy String? @map("exception_documented_by")
+
+  containerReturnDueAt     DateTime? @map("container_return_due_at")
+  emptyContainerReturnedAt DateTime? @map("empty_container_returned_at")
+
+  notes       String?
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  shipment         Shipment?  @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  transportCompany Supplier?  @relation("TransportOrderCompany", fields: [transportCompanyId], references: [id], onDelete: SetNull)
+  vehicle          Vehicle?   @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  driver           Driver?    @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  container        Container? @relation(fields: [containerId], references: [id], onDelete: SetNull)
+  createdBy        User?      @relation("TransportOrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  stops             TransportStop[]
+  proof             DeliveryProof?
+  costs             ShipmentCost[]
+  shipmentDocuments ShipmentDocument[]
+
+  @@index([status])
+  @@index([shipmentId])
+  @@index([deliveredAt])
+  @@index([deletedAt])
+  @@map("transport_orders")
+}
+
+model TransportStop {
+  id          String    @id @default(cuid())
+  orderId     String    @map("order_id")
+  sequence    Int
+  type        String    @default("STOP")
+  location    String
+  plannedAt   DateTime? @map("planned_at")
+  arrivedAt   DateTime? @map("arrived_at")
+  completedAt DateTime? @map("completed_at")
+  notes       String?
+
+  order TransportOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, sequence])
+  @@index([orderId])
+  @@map("transport_stops")
+}
+
+model Vehicle {
+  id                 String    @id @default(cuid())
+  plateNumber        String    @unique @map("plate_number")
+  type               String    @default("CONTAINER_TRUCK")
+  ownership          String    @default("OWNED")
+  supplierId         String?   @map("supplier_id")
+  capacityKg         Float?    @map("capacity_kg")
+  registrationExpiry DateTime? @map("registration_expiry")
+  permitExpiry       DateTime? @map("permit_expiry")
+  status             String    @default("ACTIVE")
+  notes              String?
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  deletedAt          DateTime? @map("deleted_at")
+
+  supplier Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  orders   TransportOrder[]
+
+  @@index([type])
+  @@index([status])
+  @@index([deletedAt])
+  @@map("vehicles")
+}
+
+model Driver {
+  id            String    @id @default(cuid())
+  name          String
+  phone         String?
+  licenseNumber String    @unique @map("license_number")
+  licenseExpiry DateTime? @map("license_expiry")
+  supplierId    String?   @map("supplier_id")
+  status        String    @default("ACTIVE")
+  notes         String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  supplier Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  orders   TransportOrder[]
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("drivers")
+}
+
+model DeliveryProof {
+  id             String   @id @default(cuid())
+  orderId        String   @unique @map("order_id")
+  receivedByName String   @map("received_by_name")
+  receivedAt     DateTime @map("received_at")
+  condition      String   @default("OK")
+  fileReference  String?  @map("file_reference")
+  notes          String?
+  createdById    String?  @map("created_by_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  order TransportOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("delivery_proofs")
+}
+
+/**
+ * ------------------------------------------------------------------
+ */
+/**
+ * Warehousing and handling
+ */
+/**
+ * ------------------------------------------------------------------
+ */
+
+model Warehouse {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  name       String
+  location   String
+  type       String   @default("GENERAL")
+  capacityM3 Float?   @map("capacity_m3")
+  status     String   @default("ACTIVE")
+  notes      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  movements WarehouseMovement[]
+
+  @@index([status])
+  @@map("warehouses")
+}
+
+model WarehouseMovement {
+  id                String   @id @default(cuid())
+  warehouseId       String   @map("warehouse_id")
+  shipmentId        String   @map("shipment_id")
+  type              String   @default("RECEIPT")
+  quantity          Int      @default(0)
+  unit              String   @default("PACKAGE")
+  occurredAt        DateTime @default(now()) @map("occurred_at")
+  reference         String?
+  customsSupervised Boolean  @default(false) @map("customs_supervised")
+  notes             String?
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  shipment  Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([warehouseId, occurredAt])
+  @@index([shipmentId])
+  @@map("warehouse_movements")
+}
+
+/**
+ * ------------------------------------------------------------------
+ */
+/**
+ * Documents
+ */
+/**
+ * ------------------------------------------------------------------
+ */
+
+model ShipmentDocument {
+  id               String    @id @default(cuid())
+  shipmentId       String    @map("shipment_id")
+  customsCaseId    String?   @map("customs_case_id")
+  transportOrderId String?   @map("transport_order_id")
+  type             String
+  reference        String?
+  issueDate        DateTime? @map("issue_date")
+  expiryDate       DateTime? @map("expiry_date")
+  validationStatus String    @default("PENDING") @map("validation_status")
+  fileReference    String?   @map("file_reference")
+  notes            String?
+  uploadedById     String?   @map("uploaded_by_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  shipment       Shipment              @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  customsCase    CustomsClearanceCase? @relation(fields: [customsCaseId], references: [id], onDelete: SetNull)
+  transportOrder TransportOrder?       @relation(fields: [transportOrderId], references: [id], onDelete: SetNull)
+  uploadedBy     User?                 @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([shipmentId])
+  @@index([type])
+  @@index([validationStatus])
+  @@index([deletedAt])
+  @@map("shipment_documents")
+}
+
+/**
+ * ------------------------------------------------------------------
+ */
+/**
+ * Costs, revenue and invoices
+ */
+/**
+ * ------------------------------------------------------------------
+ */
+
+model ShipmentCost {
+  id               String  @id @default(cuid())
+  shipmentId       String  @map("shipment_id")
+  bookingId        String? @map("booking_id")
+  transportOrderId String? @map("transport_order_id")
+  invoiceId        String? @map("invoice_id")
+  vendorId         String? @map("vendor_id")
+
+  category         String
+  description      String?
+  currency         String  @default("EGP")
+  amountMinor      Int     @map("amount_minor")
+  fxRate           Float   @default(1) @map("fx_rate")
+  taxMinor         Int     @default(0) @map("tax_minor")
+  isEstimate       Boolean @default(false) @map("is_estimate")
+  paymentStatus    String  @default("UNPAID") @map("payment_status")
+  paymentReference String? @map("payment_reference")
+
+  sharedCostId       String? @map("shared_cost_id")
+  allocationSharePct Float?  @map("allocation_share_pct")
+
+  incurredAt  DateTime? @map("incurred_at")
+  notes       String?
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  shipment       Shipment         @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  booking        FreightBooking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  transportOrder TransportOrder?  @relation(fields: [transportOrderId], references: [id], onDelete: SetNull)
+  invoice        ShipmentInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  vendor         Supplier?        @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  createdBy      User?            @relation("ShipmentCostCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  sharedCost  ShipmentCost?  @relation("CostAllocation", fields: [sharedCostId], references: [id], onDelete: SetNull)
+  allocations ShipmentCost[] @relation("CostAllocation")
+
+  @@index([shipmentId])
+  @@index([category])
+  @@index([paymentStatus])
+  @@index([isEstimate])
+  @@index([deletedAt])
+  @@map("shipment_costs")
+}
+
+model ShipmentRevenue {
+  id         String  @id @default(cuid())
+  shipmentId String  @map("shipment_id")
+  invoiceId  String? @map("invoice_id")
+
+  category     String
+  description  String?
+  currency     String    @default("EGP")
+  amountMinor  Int       @map("amount_minor")
+  fxRate       Float     @default(1) @map("fx_rate")
+  taxMinor     Int       @default(0) @map("tax_minor")
+  isEstimate   Boolean   @default(false) @map("is_estimate")
+  recognizedAt DateTime? @map("recognized_at")
+  notes        String?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  shipment Shipment         @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  invoice  ShipmentInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([shipmentId])
+  @@index([category])
+  @@index([deletedAt])
+  @@map("shipment_revenues")
+}
+
+model ShipmentInvoice {
+  id         String  @id @default(cuid())
+  number     String  @unique
+  direction  String  @default("RECEIVABLE")
+  status     String  @default("DRAFT")
+  shipmentId String? @map("shipment_id")
+  customerId String? @map("customer_id")
+  supplierId String? @map("supplier_id")
+
+  issueDate  DateTime? @map("issue_date")
+  dueDate    DateTime? @map("due_date")
+  currency   String    @default("EGP")
+  totalMinor Int       @default(0) @map("total_minor")
+  paidMinor  Int       @default(0) @map("paid_minor")
+  notes      String?
+
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  shipment  Shipment? @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  customer  Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  supplier  Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  createdBy User?     @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  costs    ShipmentCost[]
+  revenues ShipmentRevenue[]
+
+  @@index([shipmentId])
+  @@index([status])
+  @@index([direction])
+  @@index([deletedAt])
+  @@map("shipment_invoices")
 }

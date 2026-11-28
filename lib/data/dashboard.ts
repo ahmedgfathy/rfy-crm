@@ -1,11 +1,9 @@
 import "server-only";
 
-import type { AuthContext } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { hasPermission } from "@/lib/permissions";
 
 /** Data Access Layer for dashboard reads: caller is already authenticated. */
-export async function getDashboardStats(auth: AuthContext) {
+export async function getDashboardStats() {
   const [
     userCount,
     roleCount,
@@ -17,7 +15,6 @@ export async function getDashboardStats(auth: AuthContext) {
     inProgressShipments,
     deliveredShipments,
     delayedShipments,
-    recentAudit,
     statusGroups,
   ] = await Promise.all([
     db.user.count({ where: { deletedAt: null } }),
@@ -44,13 +41,6 @@ export async function getDashboardStats(auth: AuthContext) {
     }),
     db.shipment.count({ where: { deletedAt: null, status: "DELIVERED" } }),
     db.shipment.count({ where: { deletedAt: null, status: "DELAYED" } }),
-    hasPermission(auth.permissions, "audit.view")
-      ? db.auditLog.findMany({
-          take: 8,
-          orderBy: { createdAt: "desc" },
-          include: { user: { select: { email: true } } },
-        })
-      : Promise.resolve([]),
     db.shipment.groupBy({
       by: ["status"],
       where: { deletedAt: null },
@@ -75,11 +65,5 @@ export async function getDashboardStats(auth: AuthContext) {
     delayedShipments,
     statusDistribution,
     financeAvailable: false as const,
-    recentAudit: recentAudit.map((log) => ({
-      id: log.id,
-      action: log.action,
-      email: log.user?.email ?? "Anonymous",
-      createdAt: log.createdAt.toISOString(),
-    })),
   };
 }

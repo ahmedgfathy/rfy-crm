@@ -46,8 +46,14 @@ export async function PATCH(request: Request, ctx: Ctx) {
       input.supplierId !== undefined
         ? assertSupplierExists(input.supplierId)
         : Promise.resolve(),
+      input.customsBrokerId !== undefined
+        ? assertSupplierExists(input.customsBrokerId)
+        : Promise.resolve(),
       input.assignedToId !== undefined
         ? assertAssigneeExists(input.assignedToId)
+        : Promise.resolve(),
+      input.operationsOwnerId !== undefined
+        ? assertAssigneeExists(input.operationsOwnerId)
         : Promise.resolve(),
     ]);
 
@@ -56,6 +62,28 @@ export async function PATCH(request: Request, ctx: Ctx) {
       data: {
         customerId: input.customerId,
         supplierId: input.supplierId,
+        direction: input.direction,
+        incoterms: input.incoterms,
+        hsCode: input.hsCode,
+        commodityCategory: input.commodityCategory,
+        goodsValueMinor:
+          input.goodsValue !== undefined
+            ? input.goodsValue == null
+              ? null
+              : Math.round(input.goodsValue * 100)
+            : undefined,
+        goodsCurrency: input.goodsCurrency,
+        acidNumber: input.acidNumber,
+        acidIssuedAt: input.acidIssuedAt,
+        acidStatus: input.acidStatus,
+        nafezaReference: input.nafezaReference,
+        ucReference: input.ucReference,
+        portOfLoading: input.portOfLoading,
+        portOfDischarge: input.portOfDischarge,
+        terminal: input.terminal,
+        deliveryLocation: input.deliveryLocation,
+        customsBrokerId: input.customsBrokerId,
+        operationsOwnerId: input.operationsOwnerId,
         transportMode: input.transportMode,
         shipmentType: input.shipmentType,
         originCountry: input.originCountry,

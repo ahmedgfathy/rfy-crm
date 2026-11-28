@@ -1,16 +1,20 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ShipmentDetail } from "@/components/dashboard/shipment-detail";
+import { ShipmentWorkspace } from "@/components/shipments/shipment-workspace";
 import { requirePageAuth } from "@/lib/auth";
 import { listCustomerOptions } from "@/lib/data/customers";
 import { getShipment, listAssigneeOptions } from "@/lib/data/shipments";
+import { getShipmentWorkspace } from "@/lib/data/shipment-workspace";
 import { listSupplierOptions } from "@/lib/data/suppliers";
 import { hasPermission } from "@/lib/permissions";
 
 async function ShipmentPageContent({ id }: { id: string }) {
   const auth = await requirePageAuth("shipments.view");
-  const result = await getShipment(id);
-  if (!result) notFound();
+  const [result, workspace] = await Promise.all([
+    getShipment(id),
+    getShipmentWorkspace(id),
+  ]);
+  if (!result || !workspace) notFound();
 
   const [customers, suppliers, users] = await Promise.all([
     hasPermission(auth.permissions, "customers.view")
@@ -25,15 +29,25 @@ async function ShipmentPageContent({ id }: { id: string }) {
   ]);
 
   return (
-    <ShipmentDetail
+    <ShipmentWorkspace
       shipment={result.shipment}
-      events={result.events}
+      workspace={workspace}
       customers={customers}
       suppliers={suppliers}
       users={users}
-      canUpdate={hasPermission(auth.permissions, "shipments.update")}
-      canManageStatus={hasPermission(auth.permissions, "shipments.manage_status")}
-      canManageTracking={hasPermission(auth.permissions, "tracking.manage")}
+      permissions={{
+        updateShipment: hasPermission(auth.permissions, "shipments.update"),
+        manageStatus: hasPermission(auth.permissions, "shipments.manage_status"),
+        manageFreight: hasPermission(auth.permissions, "freight.manage"),
+        manageCustoms: hasPermission(auth.permissions, "customs.manage"),
+        manageTransport: hasPermission(auth.permissions, "transport.manage"),
+        manageFleet: hasPermission(auth.permissions, "fleet.manage"),
+        manageDocuments: hasPermission(auth.permissions, "documents.upload"),
+        deleteDocuments: hasPermission(auth.permissions, "documents.delete"),
+        manageFinance: hasPermission(auth.permissions, "finance.manage"),
+        manageWarehouse: hasPermission(auth.permissions, "warehouse.manage"),
+        viewFleet: hasPermission(auth.permissions, "fleet.view"),
+      }}
     />
   );
 }

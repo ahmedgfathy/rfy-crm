@@ -105,6 +105,8 @@ export type ShipmentEventDto = {
 export type ShipmentDto = {
   id: string;
   reference: string;
+  direction: string;
+  terminal: string | null;
   customerId: string;
   customerName: string;
   supplierId: string | null;
@@ -316,6 +318,8 @@ export function toShipmentEventDto(event: {
 export function toShipmentDto(shipment: {
   id: string;
   reference: string;
+  direction: string;
+  terminal: string | null;
   customerId: string;
   supplierId: string | null;
   status: string;
@@ -353,6 +357,8 @@ export function toShipmentDto(shipment: {
   return {
     id: shipment.id,
     reference: shipment.reference,
+    direction: shipment.direction,
+    terminal: shipment.terminal,
     customerId: shipment.customerId,
     customerName: shipment.customer?.name ?? "—",
     supplierId: shipment.supplierId,

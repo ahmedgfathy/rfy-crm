@@ -58,6 +58,7 @@ export async function POST(request: Request, ctx: Ctx) {
       return tx.shipmentEvent.create({
         data: {
           shipmentId: id,
+          category: input.category,
           status: nextStatus ?? null,
           eventAt,
           location: input.location ?? null,
