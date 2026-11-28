@@ -1,20 +1,20 @@
-import { Suspense } from "react";
 import { SuppliersManager } from "@/components/dashboard/suppliers-manager";
 import { requirePageAuth } from "@/lib/auth";
 import { listSuppliers } from "@/lib/data/suppliers";
+import { getLocale } from "@/lib/i18n-server";
+import { t } from "@/lib/i18n";
 import { hasPermission } from "@/lib/permissions";
 
-async function SuppliersPageContent() {
+export default async function SuppliersPage() {
   const auth = await requirePageAuth("suppliers.view");
+  const locale = await getLocale();
   const initial = await listSuppliers({ page: 1, pageSize: 20 });
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Suppliers &amp; carriers</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Suppliers, carriers, freight forwarders and customs brokers used by your shipments.
-        </p>
+        <h1 className="text-2xl font-semibold">{t(locale, "suppliers.title")}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t(locale, "suppliers.subtitle")}</p>
       </div>
       <SuppliersManager
         initialSuppliers={initial.data}
@@ -25,13 +25,5 @@ async function SuppliersPageContent() {
         canDelete={hasPermission(auth.permissions, "suppliers.delete")}
       />
     </div>
-  );
-}
-
-export default function SuppliersPage() {
-  return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Loading suppliers…</p>}>
-      <SuppliersPageContent />
-    </Suspense>
   );
 }

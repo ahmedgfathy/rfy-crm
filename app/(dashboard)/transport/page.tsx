@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { requirePageAuth } from "@/lib/auth";
 import { listTransportOrders } from "@/lib/data/shipment-workspace";
+import { getLocale } from "@/lib/i18n-server";
+import { domainLabel, t } from "@/lib/i18n";
 import { STATUS_TONES, TRANSPORT_STATUSES, TRANSPORT_STATUS_LABELS, type TransportStatus } from "@/lib/logistics";
 
 type Search = Promise<{ status?: string; search?: string; page?: string }>;
 
-async function TransportQueue({ searchParams }: { searchParams: Search }) {
+export default async function TransportPage({ searchParams }: { searchParams: Search }) {
   await requirePageAuth("transport.view");
+  const locale = await getLocale();
   const params = await searchParams;
   const page = Math.max(1, Number(params.page ?? "1") || 1);
   const result = await listTransportOrders({
@@ -30,58 +32,56 @@ async function TransportQueue({ searchParams }: { searchParams: Search }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Transport orders</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Dispatch, pickup, transit, delivery and proof of delivery — with container return tracking.
-        </p>
+        <h1 className="text-2xl font-semibold">{t(locale, "transport.title")}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t(locale, "transport.subtitle")}</p>
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-2">
+      <form method="get" className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">
         <label className="text-sm text-gray-700">
-          Search
+          {t(locale, "common.search")}
           <input
             name="search"
             defaultValue={params.search ?? ""}
-            placeholder="Trip, location or shipment"
+            placeholder={t(locale, "transport.searchPlaceholder")}
             className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
         </label>
         <label className="text-sm text-gray-700">
-          Status
+          {t(locale, "common.status")}
           <select
             name="status"
             defaultValue={params.status ?? ""}
             className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm"
           >
-            <option value="">All</option>
+            <option value="">{t(locale, "common.all")}</option>
             {TRANSPORT_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {TRANSPORT_STATUS_LABELS[status]}
+                {domainLabel(locale, "transport", status, TRANSPORT_STATUS_LABELS[status])}
               </option>
             ))}
           </select>
         </label>
-        <button className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white">
-          Filter
+        <button className="w-full rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white sm:w-auto">
+          {t(locale, "common.filter")}
         </button>
       </form>
 
       {result.rows.length === 0 ? (
         <EmptyState
-          title="No transport orders"
-          description="Create a transport order from a shipment workspace after customs release."
+          title={t(locale, "transport.emptyTitle")}
+          description={t(locale, "transport.emptyDesc")}
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
               <tr>
-                <th className="px-4 py-3">Trip</th>
-                <th className="px-4 py-3">Shipment</th>
-                <th className="px-4 py-3">Route</th>
-                <th className="px-4 py-3">Vehicle / driver</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">POD</th>
+                <th className="px-4 py-3 text-start">{t(locale, "transport.trip")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.shipment")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "transport.route")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "transport.vehicleDriver")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "common.status")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "transport.pod")}</th>
               </tr>
             </thead>
             <tbody>
@@ -105,11 +105,18 @@ async function TransportQueue({ searchParams }: { searchParams: Search }) {
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge
-                      label={TRANSPORT_STATUS_LABELS[row.status as TransportStatus] ?? row.status}
+                      label={domainLabel(
+                        locale,
+                        "transport",
+                        row.status,
+                        TRANSPORT_STATUS_LABELS[row.status as TransportStatus] ?? row.status,
+                      )}
                       tone={STATUS_TONES[row.status] ?? "neutral"}
                     />
                   </td>
-                  <td className="px-4 py-3">{row.proof ? "Recorded" : "Pending"}</td>
+                  <td className="px-4 py-3">
+                    {row.proof ? t(locale, "transport.podRecorded") : t(locale, "transport.podPending")}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -118,28 +125,22 @@ async function TransportQueue({ searchParams }: { searchParams: Search }) {
       )}
 
       <div className="flex items-center justify-between text-sm text-gray-600">
-        <span>{result.total} transport orders</span>
+        <span>
+          {result.total} {t(locale, "transport.noun")}
+        </span>
         <div className="flex gap-2">
           {page > 1 && (
             <Link href={query(page - 1)} className="rounded border border-gray-300 px-3 py-1">
-              Previous
+              {t(locale, "pagination.previous")}
             </Link>
           )}
           {page * result.pageSize < result.total && (
             <Link href={query(page + 1)} className="rounded border border-gray-300 px-3 py-1">
-              Next
+              {t(locale, "pagination.next")}
             </Link>
           )}
         </div>
       </div>
     </div>
-  );
-}
-
-export default function TransportPage({ searchParams }: { searchParams: Search }) {
-  return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Loading transport orders…</p>}>
-      <TransportQueue searchParams={searchParams} />
-    </Suspense>
   );
 }

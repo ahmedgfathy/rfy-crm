@@ -10,7 +10,7 @@ export type NavItem = { href: string; label: string };
  * Administration submenu: identity, access control and audit links live behind
  * one grouped entry so the operational navigation stays focused.
  */
-export function AdminMenu({ items }: { items: NavItem[] }) {
+export function AdminMenu({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -53,7 +53,7 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
           active ? "bg-gray-100 text-gray-900" : "text-gray-700"
         }`}
       >
-        Administration
+        {label}
         <span aria-hidden="true" className={`text-[10px] transition ${open ? "rotate-180" : ""}`}>
           ▼
         </span>
@@ -62,8 +62,8 @@ export function AdminMenu({ items }: { items: NavItem[] }) {
       {open && (
         <div
           role="menu"
-          aria-label="Administration"
-          className="absolute left-0 z-30 mt-1 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+          aria-label={label}
+          className="absolute start-0 z-30 mt-1 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
         >
           {items.map((item) => {
             const isActive =

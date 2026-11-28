@@ -5,6 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Google Fonts are loaded from the CDN in the App Router root layout, where
+    // this Pages-Router rule does not apply.
+    rules: { "@next/next/no-page-custom-font": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

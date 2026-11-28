@@ -6,6 +6,7 @@ import { listCustomerOptions } from "@/lib/data/customers";
 import { getShipment, listAssigneeOptions } from "@/lib/data/shipments";
 import { getShipmentWorkspace } from "@/lib/data/shipment-workspace";
 import { listSupplierOptions } from "@/lib/data/suppliers";
+import { getLocale } from "@/lib/i18n-server";
 import { hasPermission } from "@/lib/permissions";
 
 async function ShipmentPageContent({ id }: { id: string }) {
@@ -16,6 +17,7 @@ async function ShipmentPageContent({ id }: { id: string }) {
   ]);
   if (!result || !workspace) notFound();
 
+  const locale = await getLocale();
   const [customers, suppliers, users] = await Promise.all([
     hasPermission(auth.permissions, "customers.view")
       ? listCustomerOptions()
@@ -35,6 +37,7 @@ async function ShipmentPageContent({ id }: { id: string }) {
       customers={customers}
       suppliers={suppliers}
       users={users}
+      locale={locale}
       permissions={{
         updateShipment: hasPermission(auth.permissions, "shipments.update"),
         manageStatus: hasPermission(auth.permissions, "shipments.manage_status"),

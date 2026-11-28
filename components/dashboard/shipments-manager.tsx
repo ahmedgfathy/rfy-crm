@@ -10,9 +10,9 @@ import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { readError } from "@/lib/client-api";
 import type { ShipmentDto } from "@/lib/dto";
+import { domainLabel, t, type Locale } from "@/lib/i18n";
 import {
   SHIPMENT_STATUSES,
-  SHIPMENT_STATUS_LABELS,
   SHIPMENT_STATUS_TONES,
   TRANSPORT_MODES,
   TRANSPORT_MODE_LABELS,
@@ -25,6 +25,7 @@ export function ShipmentsManager({
   initialShipments,
   initialTotal,
   initialPage,
+  locale,
   customers,
   suppliers,
   users,
@@ -35,6 +36,7 @@ export function ShipmentsManager({
   initialShipments: ShipmentDto[];
   initialTotal: number;
   initialPage: number;
+  locale: Locale;
   customers: Option[];
   suppliers: Option[];
   users: UserOption[];
@@ -80,18 +82,18 @@ export function ShipmentsManager({
         setTotal(payload.pagination.total);
         setPage(nextPage);
       } catch {
-        setError("Could not load shipments.");
+        setError(t(locale, "shipments.loadError"));
       } finally {
         setLoading(false);
       }
     },
-    [search, status, transportMode],
+    [search, status, transportMode, locale],
   );
 
   async function cancelShipment(shipment: ShipmentDto) {
     if (
       !window.confirm(
-        `Archive shipment ${shipment.reference}? It will be hidden from the active list but its history is preserved.`,
+        t(locale, "shipments.archiveConfirm").replace("{ref}", shipment.reference),
       )
     ) {
       return;
@@ -105,13 +107,13 @@ export function ShipmentsManager({
       }
       await load(page);
     } catch {
-      setError("Could not archive the shipment.");
+      setError(t(locale, "shipments.archiveError"));
     }
   }
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="space-y-3 sm:flex sm:flex-wrap sm:items-end sm:justify-between sm:gap-4 sm:space-y-0">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -119,55 +121,55 @@ export function ShipmentsManager({
             setSearch(term);
             void load(1, term, status, transportMode);
           }}
-          className="flex flex-wrap items-end gap-2"
+          className="grid w-full gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:items-end"
         >
           <label className="text-sm text-gray-700">
-            Search
+            {t(locale, "shipments.search")}
             <input
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Reference, cargo or customer"
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              placeholder={t(locale, "shipments.searchPlaceholder")}
+              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 sm:w-auto"
             />
           </label>
           <label className="text-sm text-gray-700">
-            Status
+            {t(locale, "shipments.status")}
             <select
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
                 void load(1, search, event.target.value, transportMode);
               }}
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 sm:w-auto"
             >
-              <option value="">All</option>
+              <option value="">{t(locale, "shipments.all")}</option>
               {SHIPMENT_STATUSES.map((item) => (
                 <option key={item} value={item}>
-                  {SHIPMENT_STATUS_LABELS[item]}
+                  {t(locale, `status.${item}` as Parameters<typeof t>[1])}
                 </option>
               ))}
             </select>
           </label>
           <label className="text-sm text-gray-700">
-            Mode
+            {t(locale, "shipments.mode")}
             <select
               value={transportMode}
               onChange={(event) => {
                 setTransportMode(event.target.value);
                 void load(1, search, status, event.target.value);
               }}
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 sm:w-auto"
             >
-              <option value="">All</option>
+              <option value="">{t(locale, "shipments.all")}</option>
               {TRANSPORT_MODES.map((item) => (
                 <option key={item} value={item}>
-                  {TRANSPORT_MODE_LABELS[item]}
+                  {domainLabel(locale, "mode", item, TRANSPORT_MODE_LABELS[item])}
                 </option>
               ))}
             </select>
           </label>
-          <button className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white">
-            Search
+          <button className="w-full rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white sm:w-auto">
+            {t(locale, "shipments.search")}
           </button>
         </form>
 
@@ -176,10 +178,10 @@ export function ShipmentsManager({
             type="button"
             onClick={() => setEditing("new")}
             disabled={customers.length === 0}
-            title={customers.length === 0 ? "Create a customer first" : undefined}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            title={customers.length === 0 ? t(locale, "shipments.customerFirst") : undefined}
+            className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
           >
-            New shipment
+            {t(locale, "shipments.new")}
           </button>
         )}
       </div>
@@ -188,33 +190,99 @@ export function ShipmentsManager({
 
       {customers.length === 0 && (
         <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Add a customer before creating your first shipment.
+          {t(locale, "shipments.noCustomers")}
         </p>
       )}
 
       {shipments.length === 0 && !loading ? (
         <EmptyState
-          title="No shipments found"
-          description="Create a shipment to start tracking cargo, documents and costs."
+          title={t(locale, "shipments.emptyTitle")}
+          description={t(locale, "shipments.emptyDesc")}
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+        <>
+        <ul className="space-y-3 md:hidden">
+          {shipments.map((shipment) => (
+            <li
+              key={shipment.id}
+              className="space-y-2 rounded-xl border border-gray-200 bg-white p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <Link
+                  href={`/shipments/${shipment.id}`}
+                  className="text-sm font-semibold text-blue-700 hover:underline"
+                >
+                  {shipment.reference}
+                </Link>
+                <StatusBadge
+                  label={t(locale, `status.${shipment.status}` as Parameters<typeof t>[1])}
+                  tone={
+                    SHIPMENT_STATUS_TONES[
+                      shipment.status as keyof typeof SHIPMENT_STATUS_TONES
+                    ] ?? "neutral"
+                  }
+                />
+              </div>
+              <p className="text-sm text-gray-800">{shipment.customerName}</p>
+              <p className="text-xs text-gray-500">
+                {[shipment.originCity, shipment.destinationCity]
+                  .filter(Boolean)
+                  .join(" → ") || "—"}{" · "}
+                {domainLabel(
+                  locale,
+                  "mode",
+                  shipment.transportMode,
+                  TRANSPORT_MODE_LABELS[
+                    shipment.transportMode as keyof typeof TRANSPORT_MODE_LABELS
+                  ] ?? shipment.transportMode,
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link
+                  href={`/shipments/${shipment.id}`}
+                  className="rounded border border-gray-300 px-3 py-2 text-xs hover:bg-gray-50"
+                >
+                  {t(locale, "shipments.view")}
+                </Link>
+                {canUpdate && (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(shipment)}
+                    className="rounded border border-gray-300 px-3 py-2 text-xs hover:bg-gray-50"
+                  >
+                    {t(locale, "shipments.edit")}
+                  </button>
+                )}
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => void cancelShipment(shipment)}
+                    className="rounded border border-red-200 px-3 py-2 text-xs text-red-700 hover:bg-red-50"
+                  >
+                    {t(locale, "shipments.archive")}
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white md:block">
           <table className="w-full text-left text-sm text-gray-800">
             <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
               <tr>
-                <th className="px-4 py-3">Reference</th>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Route</th>
-                <th className="px-4 py-3">Mode</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3">{t(locale, "shipments.reference")}</th>
+                <th className="px-4 py-3">{t(locale, "shipments.customer")}</th>
+                <th className="px-4 py-3">{t(locale, "shipments.route")}</th>
+                <th className="px-4 py-3">{t(locale, "shipments.mode")}</th>
+                <th className="px-4 py-3">{t(locale, "shipments.status")}</th>
+                <th className="px-4 py-3 text-end">{t(locale, "shipments.actions")}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
-                    Loading…
+                    {t(locale, "shipments.loading")}
                   </td>
                 </tr>
               ) : (
@@ -237,17 +305,18 @@ export function ShipmentsManager({
                         "—"}
                     </td>
                     <td className="px-4 py-3">
-                      {TRANSPORT_MODE_LABELS[
-                        shipment.transportMode as keyof typeof TRANSPORT_MODE_LABELS
-                      ] ?? shipment.transportMode}
+                      {domainLabel(
+                        locale,
+                        "mode",
+                        shipment.transportMode,
+                        TRANSPORT_MODE_LABELS[
+                          shipment.transportMode as keyof typeof TRANSPORT_MODE_LABELS
+                        ] ?? shipment.transportMode,
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge
-                        label={
-                          SHIPMENT_STATUS_LABELS[
-                            shipment.status as keyof typeof SHIPMENT_STATUS_LABELS
-                          ] ?? shipment.status
-                        }
+                        label={t(locale, `status.${shipment.status}` as Parameters<typeof t>[1])}
                         tone={
                           SHIPMENT_STATUS_TONES[
                             shipment.status as keyof typeof SHIPMENT_STATUS_TONES
@@ -255,13 +324,13 @@ export function ShipmentsManager({
                         }
                       />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-end">
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/shipments/${shipment.id}`}
                           className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
                         >
-                          View
+                          {t(locale, "shipments.view")}
                         </Link>
                         {canUpdate && (
                           <button
@@ -269,7 +338,7 @@ export function ShipmentsManager({
                             onClick={() => setEditing(shipment)}
                             className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
                           >
-                            Edit
+                            {t(locale, "shipments.edit")}
                           </button>
                         )}
                         {canDelete && (
@@ -278,7 +347,7 @@ export function ShipmentsManager({
                             onClick={() => void cancelShipment(shipment)}
                             className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
                           >
-                            Archive
+                            {t(locale, "shipments.archive")}
                           </button>
                         )}
                       </div>
@@ -289,19 +358,27 @@ export function ShipmentsManager({
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <Pagination
         page={page}
         pageSize={20}
         total={total}
-        noun="shipments"
+        noun={t(locale, "shipments.noun")}
+        previousLabel={t(locale, "pagination.previous")}
+        nextLabel={t(locale, "pagination.next")}
+        pageLabel={t(locale, "pagination.page")}
         onPageChange={(next) => void load(next)}
       />
 
       {editing && (
         <Modal
-          title={editing === "new" ? "New shipment" : `Edit ${editing.reference}`}
+          title={
+            editing === "new"
+              ? t(locale, "shipments.new")
+              : `${t(locale, "shipments.edit")} ${editing.reference}`
+          }
           onClose={() => setEditing(null)}
         >
           <ShipmentForm

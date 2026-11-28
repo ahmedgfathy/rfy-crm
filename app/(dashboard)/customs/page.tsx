@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requirePageAuth } from "@/lib/auth";
 import { listCustomsCases } from "@/lib/data/shipment-workspace";
+import { getLocale } from "@/lib/i18n-server";
+import { domainLabel, t } from "@/lib/i18n";
 import { CUSTOMS_STATUSES, CUSTOMS_STATUS_LABELS, STATUS_TONES, type CustomsStatus } from "@/lib/logistics";
 
 type Search = Promise<{ status?: string; search?: string; page?: string }>;
 
-async function CustomsQueue({ searchParams }: { searchParams: Search }) {
+export default async function CustomsPage({ searchParams }: { searchParams: Search }) {
   await requirePageAuth("customs.view");
+  const locale = await getLocale();
   const params = await searchParams;
   const page = Math.max(1, Number(params.page ?? "1") || 1);
   const result = await listCustomsCases({
@@ -30,59 +32,57 @@ async function CustomsQueue({ searchParams }: { searchParams: Search }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Customs clearance</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Every clearance case has its own stages, inspections, payments and release record.
-        </p>
+        <h1 className="text-2xl font-semibold">{t(locale, "customs.title")}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t(locale, "customs.subtitle")}</p>
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-2">
+      <form method="get" className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">
         <label className="text-sm text-gray-700">
-          Search
+          {t(locale, "common.search")}
           <input
             name="search"
             defaultValue={params.search ?? ""}
-            placeholder="Case, declaration or shipment"
+            placeholder={t(locale, "customs.searchPlaceholder")}
             className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
         </label>
         <label className="text-sm text-gray-700">
-          Status
+          {t(locale, "common.status")}
           <select
             name="status"
             defaultValue={params.status ?? ""}
             className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm"
           >
-            <option value="">All</option>
+            <option value="">{t(locale, "common.all")}</option>
             {CUSTOMS_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {CUSTOMS_STATUS_LABELS[status]}
+                {domainLabel(locale, "customs", status, CUSTOMS_STATUS_LABELS[status])}
               </option>
             ))}
           </select>
         </label>
-        <button className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white">
-          Filter
+        <button className="w-full rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white sm:w-auto">
+          {t(locale, "common.filter")}
         </button>
       </form>
 
       {result.rows.length === 0 ? (
         <EmptyState
-          title="No customs cases"
-          description="Open a customs case from a shipment workspace to start clearance."
+          title={t(locale, "customs.emptyTitle")}
+          description={t(locale, "customs.emptyDesc")}
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
               <tr>
-                <th className="px-4 py-3">Case</th>
-                <th className="px-4 py-3">Shipment</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Broker</th>
-                <th className="px-4 py-3">Declaration</th>
-                <th className="px-4 py-3">Stage</th>
-                <th className="px-4 py-3">Updated</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.case")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.shipment")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.type")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.broker")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.declaration")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.stage")}</th>
+                <th className="px-4 py-3 text-start">{t(locale, "customs.updated")}</th>
               </tr>
             </thead>
             <tbody>
@@ -99,13 +99,16 @@ async function CustomsQueue({ searchParams }: { searchParams: Search }) {
                   <td className="px-4 py-3">{row.declarationNumber ?? "—"}</td>
                   <td className="px-4 py-3">
                     <StatusBadge
-                      label={CUSTOMS_STATUS_LABELS[row.status as CustomsStatus] ?? row.status}
+                      label={domainLabel(
+                        locale,
+                        "customs",
+                        row.status,
+                        CUSTOMS_STATUS_LABELS[row.status as CustomsStatus] ?? row.status,
+                      )}
                       tone={STATUS_TONES[row.status] ?? "neutral"}
                     />
                   </td>
-                  <td className="px-4 py-3 text-gray-500">
-                    {row.updatedAt.toLocaleDateString()}
-                  </td>
+                  <td className="px-4 py-3 text-gray-500">{row.updatedAt.toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -114,28 +117,22 @@ async function CustomsQueue({ searchParams }: { searchParams: Search }) {
       )}
 
       <div className="flex items-center justify-between text-sm text-gray-600">
-        <span>{result.total} cases</span>
+        <span>
+          {result.total} {t(locale, "customs.noun")}
+        </span>
         <div className="flex gap-2">
           {page > 1 && (
             <Link href={query(page - 1)} className="rounded border border-gray-300 px-3 py-1">
-              Previous
+              {t(locale, "pagination.previous")}
             </Link>
           )}
           {page * result.pageSize < result.total && (
             <Link href={query(page + 1)} className="rounded border border-gray-300 px-3 py-1">
-              Next
+              {t(locale, "pagination.next")}
             </Link>
           )}
         </div>
       </div>
     </div>
-  );
-}
-
-export default function CustomsPage({ searchParams }: { searchParams: Search }) {
-  return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Loading customs cases…</p>}>
-      <CustomsQueue searchParams={searchParams} />
-    </Suspense>
   );
 }

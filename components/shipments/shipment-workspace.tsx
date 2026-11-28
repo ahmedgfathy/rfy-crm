@@ -7,13 +7,13 @@ import { ShipmentForm } from "@/components/dashboard/shipment-form";
 import { Modal } from "@/components/ui/modal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { ShipmentDto } from "@/lib/dto";
+import { domainLabel, t, type Locale, type MessageKey } from "@/lib/i18n";
 import {
   CUSTOMS_STATUS_LABELS,
   DOCUMENT_STATUS_LABELS,
   FINANCE_STATUS_LABELS,
   FREIGHT_STATUS_LABELS,
   SHIPMENT_DIRECTION_LABELS,
-  SHIPMENT_STATUS_LABELS,
   SHIPMENT_STATUS_TONES,
   STATUS_TONES,
   TRANSPORT_MODE_LABELS,
@@ -54,32 +54,44 @@ type TabKey =
   | "finance"
   | "tracking";
 
-const TABS: Array<{ key: TabKey; label: string }> = [
-  { key: "overview", label: "Overview" },
-  { key: "cargo", label: "Cargo" },
-  { key: "freight", label: "Freight & containers" },
-  { key: "customs", label: "Customs" },
-  { key: "transport", label: "Transport" },
-  { key: "documents", label: "Documents" },
-  { key: "finance", label: "Costs & revenue" },
-  { key: "tracking", label: "Tracking" },
+type DimensionKind =
+  | "freight"
+  | "customs"
+  | "transport"
+  | "warehouse"
+  | "document"
+  | "finance";
+
+const TABS: Array<{ key: TabKey; labelKey: MessageKey }> = [
+  { key: "overview", labelKey: "workspace.overview" },
+  { key: "cargo", labelKey: "workspace.cargo" },
+  { key: "freight", labelKey: "workspace.freight" },
+  { key: "customs", labelKey: "workspace.customs" },
+  { key: "transport", labelKey: "workspace.transport" },
+  { key: "documents", labelKey: "workspace.documents" },
+  { key: "finance", labelKey: "workspace.finance" },
+  { key: "tracking", labelKey: "workspace.tracking" },
 ];
 
 function Dimension({
   label,
   value,
   labels,
+  locale,
+  kind,
 }: {
   label: string;
   value: string;
   labels: Record<string, string>;
+  locale: Locale;
+  kind: DimensionKind;
 }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
       <p className="text-[11px] uppercase tracking-wide text-gray-500">{label}</p>
       <div className="mt-1">
         <StatusBadge
-          label={labels[value] ?? value.replaceAll("_", " ").toLowerCase()}
+          label={domainLabel(locale, kind, value, labels[value])}
           tone={STATUS_TONES[value] ?? "neutral"}
         />
       </div>
@@ -94,9 +106,11 @@ export function ShipmentWorkspace({
   suppliers,
   users,
   permissions,
+  locale,
 }: {
   shipment: ShipmentDto;
   workspace: ShipmentWorkspace;
+  locale: Locale;
   customers: Array<{ id: string; name: string; code?: string }>;
   suppliers: Array<{ id: string; name: string; code?: string }>;
   users: Array<{ id: string; name: string | null; email: string }>;
@@ -109,36 +123,50 @@ export function ShipmentWorkspace({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs uppercase tracking-wide text-gray-500">{shipment.reference}</p>
             <StatusBadge
-              label={SHIPMENT_DIRECTION_LABELS[summary.direction as keyof typeof SHIPMENT_DIRECTION_LABELS] ?? summary.direction}
+              label={domainLabel(
+                locale,
+                "direction",
+                summary.direction,
+                SHIPMENT_DIRECTION_LABELS[
+                  summary.direction as keyof typeof SHIPMENT_DIRECTION_LABELS
+                ],
+              )}
               tone="info"
             />
-            {summary.closedAt && <StatusBadge label="Closed" tone="success" />}
+            {summary.closedAt && (
+              <StatusBadge label={t(locale, "workspace.closed")} tone="success" />
+            )}
           </div>
-          <h1 className="mt-1 text-2xl font-semibold text-gray-900">
-            {shipment.originCity || shipment.originCountry || "Origin"} →{" "}
-            {shipment.destinationCity || shipment.destinationCountry || "Destination"}
+          <h1 className="mt-1 text-xl font-semibold text-gray-900 sm:text-2xl">
+            {shipment.originCity || shipment.originCountry || t(locale, "workspace.origin")} →{" "}
+            {shipment.destinationCity ||
+              shipment.destinationCountry ||
+              t(locale, "workspace.destination")}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <StatusBadge
-              label={
-                SHIPMENT_STATUS_LABELS[shipment.status as keyof typeof SHIPMENT_STATUS_LABELS] ??
-                shipment.status
-              }
+              label={t(locale, `status.${shipment.status}` as Parameters<typeof t>[1])}
               tone={
                 SHIPMENT_STATUS_TONES[shipment.status as keyof typeof SHIPMENT_STATUS_TONES] ??
                 "neutral"
               }
             />
             <span>
-              {TRANSPORT_MODE_LABELS[
-                shipment.transportMode as keyof typeof TRANSPORT_MODE_LABELS
-              ] ?? shipment.transportMode}{" "}
-              · {shipment.shipmentType}
+              {domainLabel(
+                locale,
+                "mode",
+                shipment.transportMode,
+                TRANSPORT_MODE_LABELS[
+                  shipment.transportMode as keyof typeof TRANSPORT_MODE_LABELS
+                ] ?? shipment.transportMode,
+              )}{" "}
+              ·{" "}
+              {domainLabel(locale, "shipmentType", shipment.shipmentType, shipment.shipmentType)}
             </span>
             <Link
               href={`/customers/${shipment.customerId}`}
@@ -152,24 +180,63 @@ export function ShipmentWorkspace({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto"
           >
-            Edit shipment
+            {t(locale, "workspace.editShipment")}
           </button>
         )}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        <Dimension label="Freight" value={summary.freightStatus} labels={FREIGHT_STATUS_LABELS} />
-        <Dimension label="Customs" value={summary.customsStatus} labels={CUSTOMS_STATUS_LABELS} />
-        <Dimension label="Transport" value={summary.transportStatus} labels={TRANSPORT_STATUS_LABELS} />
-        <Dimension label="Warehouse" value={summary.warehouseStatus} labels={WAREHOUSE_STATUS_LABELS} />
-        <Dimension label="Documents" value={summary.documentStatus} labels={DOCUMENT_STATUS_LABELS} />
-        <Dimension label="Finance" value={summary.financeStatus} labels={FINANCE_STATUS_LABELS} />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <Dimension
+          label={t(locale, "dimension.freight")}
+          value={summary.freightStatus}
+          labels={FREIGHT_STATUS_LABELS}
+          locale={locale}
+          kind="freight"
+        />
+        <Dimension
+          label={t(locale, "dimension.customs")}
+          value={summary.customsStatus}
+          labels={CUSTOMS_STATUS_LABELS}
+          locale={locale}
+          kind="customs"
+        />
+        <Dimension
+          label={t(locale, "dimension.transport")}
+          value={summary.transportStatus}
+          labels={TRANSPORT_STATUS_LABELS}
+          locale={locale}
+          kind="transport"
+        />
+        <Dimension
+          label={t(locale, "dimension.warehouse")}
+          value={summary.warehouseStatus}
+          labels={WAREHOUSE_STATUS_LABELS}
+          locale={locale}
+          kind="warehouse"
+        />
+        <Dimension
+          label={t(locale, "dimension.documents")}
+          value={summary.documentStatus}
+          labels={DOCUMENT_STATUS_LABELS}
+          locale={locale}
+          kind="document"
+        />
+        <Dimension
+          label={t(locale, "dimension.finance")}
+          value={summary.financeStatus}
+          labels={FINANCE_STATUS_LABELS}
+          locale={locale}
+          kind="finance"
+        />
       </div>
 
       <div className="border-b border-gray-200">
-        <nav className="-mb-px flex flex-wrap gap-1" aria-label="Shipment sections">
+        <nav
+          className="-mb-px flex gap-1 overflow-x-auto"
+          aria-label={t(locale, "workspace.sections")}
+        >
           {TABS.map((item) => (
             <button
               key={item.key}
@@ -177,11 +244,11 @@ export function ShipmentWorkspace({
               onClick={() => setTab(item.key)}
               className={
                 tab === item.key
-                  ? "rounded-t-lg border-b-2 border-blue-600 px-3 py-2 text-sm font-semibold text-blue-700"
-                  : "rounded-t-lg border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900"
+                  ? "whitespace-nowrap rounded-t-lg border-b-2 border-blue-600 px-3 py-2 text-sm font-semibold text-blue-700"
+                  : "whitespace-nowrap rounded-t-lg border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900"
               }
             >
-              {item.label}
+              {t(locale, item.labelKey)}
             </button>
           ))}
         </nav>

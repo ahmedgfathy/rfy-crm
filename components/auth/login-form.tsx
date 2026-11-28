@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { t, type Locale } from "@/lib/i18n";
 
-export function LoginForm() {
+export function LoginForm({ locale }: { locale: Locale }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,14 +25,14 @@ export function LoginForm() {
       const payload = await response.json();
 
       if (!response.ok) {
-        setError(payload.error?.message ?? "Unable to sign in.");
+        setError(payload.error?.message ?? t(locale, "login.error"));
         return;
       }
 
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t(locale, "login.networkError"));
     } finally {
       setLoading(false);
     }
@@ -41,24 +42,25 @@ export function LoginForm() {
     <form onSubmit={onSubmit} className="space-y-5">
       <div>
         <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
-          Email address
+          {t(locale, "login.email")}
         </label>
         <input
           type="email"
           id="email"
           name="email"
           autoComplete="email"
+          dir="ltr"
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="admin@example.com"
+          placeholder={t(locale, "login.emailPlaceholder")}
           className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
         <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700">
-          Password
+          {t(locale, "login.password")}
         </label>
         <input
           type="password"
@@ -68,7 +70,7 @@ export function LoginForm() {
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="Enter your password"
+          placeholder={t(locale, "login.passwordPlaceholder")}
           className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
@@ -84,7 +86,7 @@ export function LoginForm() {
         disabled={loading}
         className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
       >
-        {loading ? "Signing in…" : "Sign in"}
+        {loading ? t(locale, "login.submitting") : t(locale, "login.submit")}
       </button>
     </form>
   );
