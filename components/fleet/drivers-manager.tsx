@@ -133,7 +133,7 @@ export function DriversManager({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2 text-start">{t(locale, "fleet.name")}</th>
                   <th className="py-2 text-start">{t(locale, "fleet.licence")}</th>
@@ -146,14 +146,14 @@ export function DriversManager({
               </thead>
               <tbody>
                 {drivers.map((driver) => (
-                  <tr key={driver.id} className="border-t border-gray-100">
+                  <tr key={driver.id} className="border-t border-slate-100">
                     <td className="py-2 font-medium">{driver.name}</td>
                     <td className="py-2">{driver.licenseNumber}</td>
                     <td className="py-2">{driver.phone ?? "—"}</td>
                     <td className="py-2">{formatDate(driver.licenseExpiry?.toISOString() ?? null)}</td>
                     <td className="py-2">{driver.supplier?.name ?? "—"}</td>
                     <td className="py-2">
-                      <span className="rounded bg-gray-100 px-2 py-0.5 text-xs">
+                      <span className="rounded bg-slate-100 px-2 py-0.5 text-xs">
                         {statusOptions.find((option) => option.value === driver.status)?.label ??
                           driver.status}
                       </span>
@@ -164,14 +164,14 @@ export function DriversManager({
                           <button
                             type="button"
                             onClick={() => setEditing(driver)}
-                            className="rounded border border-gray-300 px-2 py-1 text-xs"
+                            className="rounded border border-slate-300 px-2 py-1 text-xs"
                           >
                             {t(locale, "fleet.edit")}
                           </button>
                           <button
                             type="button"
                             onClick={() => archive(driver)}
-                            className="rounded border border-gray-300 px-2 py-1 text-xs text-red-600"
+                            className="rounded border border-slate-300 px-2 py-1 text-xs text-rose-600"
                           >
                             {t(locale, "fleet.archive")}
                           </button>
@@ -204,7 +204,7 @@ export function DriversManager({
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700"
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
               >
                 {t(locale, "fleet.cancel")}
               </button>

@@ -93,7 +93,7 @@ export function TransportPanel({
         description="A trip is dispatched only after assignment; delivery needs a proof or a documented exception."
         actions={
           permissions.viewFleet ? (
-            <Link href="/fleet" className="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+            <Link href="/fleet" className="rounded-xl border border-slate-300 px-3 py-2 text-sm">
               Fleet &amp; drivers
             </Link>
           ) : undefined
@@ -107,14 +107,14 @@ export function TransportPanel({
               const nextStatuses =
                 TRANSPORT_STATUS_TRANSITIONS[order.status as TransportStatus] ?? [];
               return (
-                <div key={order.id} className="rounded-xl border border-gray-200 p-4">
+                <div key={order.id} className="rounded-2xl border border-slate-200 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold">{order.reference}</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-slate-600">
                         {order.pickupLocation} → {order.deliveryLocation}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-slate-500">
                         {TRANSPORT_SERVICE_LABELS[order.serviceType as keyof typeof TRANSPORT_SERVICE_LABELS] ??
                           order.serviceType}
                         {order.vehiclePlate ? ` · ${order.vehiclePlate}` : ""}
@@ -130,27 +130,27 @@ export function TransportPanel({
                     </span>
                   </div>
 
-                  <dl className="mt-3 grid gap-3 text-xs text-gray-600 sm:grid-cols-2 lg:grid-cols-4">
+                  <dl className="mt-3 grid gap-3 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                      <dt className="uppercase tracking-wide text-gray-500">Dispatched</dt>
+                      <dt className="uppercase tracking-wide text-slate-500">Dispatched</dt>
                       <dd>{formatDateTime(order.dispatchAt)}</dd>
                     </div>
                     <div>
-                      <dt className="uppercase tracking-wide text-gray-500">Picked up</dt>
+                      <dt className="uppercase tracking-wide text-slate-500">Picked up</dt>
                       <dd>{formatDateTime(order.pickupAt)}</dd>
                     </div>
                     <div>
-                      <dt className="uppercase tracking-wide text-gray-500">Arrived</dt>
+                      <dt className="uppercase tracking-wide text-slate-500">Arrived</dt>
                       <dd>{formatDateTime(order.arrivalAt)}</dd>
                     </div>
                     <div>
-                      <dt className="uppercase tracking-wide text-gray-500">Delivered</dt>
+                      <dt className="uppercase tracking-wide text-slate-500">Delivered</dt>
                       <dd>{formatDateTime(order.deliveredAt)}</dd>
                     </div>
                   </dl>
 
                   {order.stops.length > 0 && (
-                    <ol className="mt-3 list-decimal pl-5 text-sm text-gray-700">
+                    <ol className="mt-3 list-decimal pl-5 text-sm text-slate-700">
                       {order.stops.map((stop) => (
                         <li key={stop.id}>
                           {stop.type} · {stop.location}
@@ -168,7 +168,7 @@ export function TransportPanel({
                   )}
 
                   {order.proof && (
-                    <p className="mt-3 rounded bg-green-50 px-3 py-2 text-xs text-green-800">
+                    <p className="mt-3 rounded bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
                       POD received by {order.proof.receivedByName} on{" "}
                       {formatDateTime(order.proof.receivedAt)} · condition {order.proof.condition}
                       {order.proof.fileReference ? ` · file ${order.proof.fileReference}` : ""}
@@ -178,7 +178,7 @@ export function TransportPanel({
                   {permissions.manageTransport && (
                     <form
                       onSubmit={(event) => updateOrder(event, order.id)}
-                      className="mt-4 grid gap-3 border-t border-gray-100 pt-3 sm:grid-cols-2 lg:grid-cols-4"
+                      className="mt-4 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4"
                     >
                       <Field label="Next status">
                         <select name="status" className={inputClass} defaultValue="">
@@ -242,7 +242,7 @@ export function TransportPanel({
                   {permissions.manageTransport && !order.proof && (
                     <form
                       onSubmit={(event) => recordProof(event, order.id)}
-                      className="mt-4 grid gap-3 border-t border-dashed border-gray-200 pt-3 sm:grid-cols-2 lg:grid-cols-4"
+                      className="mt-4 grid gap-3 border-t border-dashed border-slate-200 pt-3 sm:grid-cols-2 lg:grid-cols-4"
                     >
                       <Field label="Received by">
                         <input name="receivedByName" required className={inputClass} />

@@ -1,11 +1,14 @@
+import { Suspense } from "react";
 import { RolesManager } from "@/components/dashboard/roles-manager";
+import { PageHeader } from "@/components/ui/page-header";
+import { PageLoading } from "@/components/ui/page-loading";
 import { requirePageAuth } from "@/lib/auth";
 import { listRoles } from "@/lib/data/roles";
 import { getLocale } from "@/lib/i18n-server";
 import { t } from "@/lib/i18n";
 import { PERMISSION_DESCRIPTIONS, PERMISSION_KEYS, hasPermission } from "@/lib/permissions";
 
-export default async function RolesPage() {
+async function RolesPageContent() {
   const auth = await requirePageAuth("roles.view");
   const locale = await getLocale();
   const initialRoles = await listRoles();
@@ -16,10 +19,10 @@ export default async function RolesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{t(locale, "roles.title")}</h1>
-        <p className="mt-1 text-sm text-gray-500">{t(locale, "roles.subtitle")}</p>
-      </div>
+      <PageHeader
+        title={t(locale, "roles.title")}
+        description={t(locale, "roles.subtitle")}
+      />
       <RolesManager
         initialRoles={initialRoles}
         permissions={permissions}
@@ -28,5 +31,13 @@ export default async function RolesPage() {
         canDelete={hasPermission(auth.permissions, "roles.delete")}
       />
     </div>
+  );
+}
+
+export default function RolesPage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <RolesPageContent />
+    </Suspense>
   );
 }

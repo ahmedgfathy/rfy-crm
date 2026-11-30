@@ -171,7 +171,7 @@ export function CustomsPanel({
         {permissions.manageCustoms && (
           <div className="grid gap-5 lg:grid-cols-2">
             <form onSubmit={updateCase} className="space-y-3">
-              <h3 className="text-sm font-semibold text-gray-800">Declaration and assessment</h3>
+              <h3 className="text-sm font-semibold text-slate-800">Declaration and assessment</h3>
               <Field label="Declaration number">
                 <input name="declarationNumber" defaultValue={customsCase.declarationNumber ?? ""} className={inputClass} />
               </Field>
@@ -217,9 +217,9 @@ export function CustomsPanel({
               }}
               className="space-y-3"
             >
-              <h3 className="text-sm font-semibold text-gray-800">Advance the stage</h3>
+              <h3 className="text-sm font-semibold text-slate-800">Advance the stage</h3>
               {availableStatuses.length === 0 ? (
-                <p className="text-sm text-gray-500">This case is complete. No further stages are available.</p>
+                <p className="text-sm text-slate-500">This case is complete. No further stages are available.</p>
               ) : (
                 <>
                   <Field label="Next stage">
@@ -248,7 +248,7 @@ export function CustomsPanel({
       >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-gray-500">
+            <thead className="text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="py-2">Stage</th>
                 <th className="py-2">Status</th>
@@ -259,7 +259,7 @@ export function CustomsPanel({
             </thead>
             <tbody>
               {customsCase.procedures.map((procedure) => (
-                <tr key={procedure.id} className="border-t border-gray-100">
+                <tr key={procedure.id} className="border-t border-slate-100">
                   <td className="py-2">
                     {CUSTOMS_PROCEDURE_LABELS[procedure.stage as CustomsProcedureStage] ?? procedure.stage}
                   </td>
@@ -278,7 +278,7 @@ export function CustomsPanel({
                           message: "Procedure updated",
                         });
                       }}
-                      className="rounded border border-gray-300 px-2 py-1 text-xs"
+                      className="rounded border border-slate-300 px-2 py-1 text-xs"
                     >
                       {["PENDING", "IN_PROGRESS", "COMPLETED", "WAIVED", "BLOCKED"].map((status) => (
                         <option key={status} value={status}>
@@ -302,16 +302,16 @@ export function CustomsPanel({
         {customsCase.inspections.length === 0 ? (
           <Empty>No inspections requested.</Empty>
         ) : (
-          <ul className="mb-4 divide-y divide-gray-100 text-sm">
+          <ul className="mb-4 divide-y divide-slate-100 text-sm">
             {customsCase.inspections.map((inspection) => (
               <li key={inspection.id} className="py-2">
                 <div className="flex flex-wrap justify-between gap-2">
                   <span className="font-medium">{inspection.authority}</span>
-                  <span className="text-gray-500">
+                  <span className="text-slate-500">
                     {inspection.status} · {inspection.result ?? "result pending"}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-slate-500">
                   Requested {formatDate(inspection.requestedAt)} · scheduled {formatDate(inspection.scheduledAt)} ·
                   inspected {formatDate(inspection.inspectedAt)}
                   {inspection.sampleReference ? ` · sample ${inspection.sampleReference}` : ""}
@@ -370,15 +370,15 @@ export function CustomsPanel({
         {customsCase.payments.length === 0 ? (
           <Empty>No customs payments recorded.</Empty>
         ) : (
-          <ul className="divide-y divide-gray-100 text-sm">
+          <ul className="divide-y divide-slate-100 text-sm">
             {customsCase.payments.map((payment) => (
               <li key={payment.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span>
                   {CUSTOMS_PAYMENT_KIND_LABELS[payment.kind as keyof typeof CUSTOMS_PAYMENT_KIND_LABELS] ?? payment.kind}
                   {payment.receiptReference ? ` · ${payment.receiptReference}` : ""}
                 </span>
-                <span className="text-gray-700">{formatMoney(payment.amountMinor, payment.currency)}</span>
-                <span className="text-gray-500">{payment.paidAt ? formatDate(payment.paidAt) : "unpaid"}</span>
+                <span className="text-slate-700">{formatMoney(payment.amountMinor, payment.currency)}</span>
+                <span className="text-slate-500">{payment.paidAt ? formatDate(payment.paidAt) : "unpaid"}</span>
               </li>
             ))}
           </ul>
@@ -422,7 +422,7 @@ export function CustomsPanel({
         )}
       </Panel>
 
-      <p className="rounded-lg bg-gray-50 px-4 py-3 text-xs text-gray-600">
+      <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">
         {CUSTOMS_STATUSES.length} customs stages are supported. Regulatory requirements are configured per
         commodity category (see the Overview tab) and must be verified with a licensed broker.
       </p>
@@ -433,8 +433,8 @@ export function CustomsPanel({
 function Item({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-gray-500">{label}</dt>
-      <dd className="mt-1 text-sm text-gray-900">{value || "—"}</dd>
+      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="mt-1 text-sm text-slate-900">{value || "—"}</dd>
     </div>
   );
 }

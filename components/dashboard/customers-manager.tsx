@@ -91,57 +91,59 @@ export function CustomersManager({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const term = searchInput.trim();
-            setSearch(term);
-            void load(1, term, status);
-          }}
-          className="flex flex-wrap items-end gap-2"
-        >
-          <label className="text-sm text-gray-700">
-            Search
-            <input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Name, code, email or phone"
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
-            />
-          </label>
-          <label className="text-sm text-gray-700">
-            Status
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value);
-                void load(1, search, event.target.value);
-              }}
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
-            >
-              <option value="">All</option>
-              {CUSTOMER_STATUSES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white">
-            Search
-          </button>
-        </form>
-
-        {canCreate && (
-          <button
-            type="button"
-            onClick={() => setEditing("new")}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const term = searchInput.trim();
+              setSearch(term);
+              void load(1, term, status);
+            }}
+            className="flex flex-wrap items-end gap-2"
           >
-            New customer
-          </button>
-        )}
+            <label className="text-sm font-medium text-slate-700">
+              Search
+              <input
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Name, code, email or phone"
+                className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Status
+              <select
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  void load(1, search, event.target.value);
+                }}
+                className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              >
+                <option value="">All</option>
+                {CUSTOMER_STATUSES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+              Search
+            </button>
+          </form>
+
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => setEditing("new")}
+              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            >
+              New customer
+            </button>
+          )}
+        </div>
       </div>
 
       <ErrorBanner message={error} />
@@ -152,38 +154,38 @@ export function CustomersManager({
           description="Create a customer to start recording shipments and invoices."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-          <table className="w-full text-left text-sm text-gray-800">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full text-left text-sm text-slate-800">
+            <thead className="bg-slate-50/80 text-xs uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Shipments</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3 font-semibold">Customer</th>
+                <th className="px-4 py-3 font-semibold">Contact</th>
+                <th className="px-4 py-3 font-semibold">Shipments</th>
+                <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-4 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-gray-500">
+                  <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
                     Loading…
                   </td>
                 </tr>
               ) : (
                 customers.map((customer) => (
-                  <tr key={customer.id} className="border-t border-gray-100">
+                  <tr key={customer.id} className="border-t border-slate-100">
                     <td className="px-4 py-3">
                       <Link href={`/customers/${customer.id}`} className="font-medium text-blue-700 hover:underline">
                         {customer.name}
                       </Link>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-slate-500">
                         {customer.code} · {customer.type === "COMPANY" ? "Company" : "Individual"}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <div>{customer.email ?? "—"}</div>
-                      <div className="text-xs text-gray-500">{customer.phone ?? ""}</div>
+                      <div className="text-xs text-slate-500">{customer.phone ?? ""}</div>
                     </td>
                     <td className="px-4 py-3">{customer.shipmentCount ?? 0}</td>
                     <td className="px-4 py-3">
@@ -196,7 +198,7 @@ export function CustomersManager({
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/customers/${customer.id}`}
-                          className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                          className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
                         >
                           View
                         </Link>
@@ -204,7 +206,7 @@ export function CustomersManager({
                           <button
                             type="button"
                             onClick={() => setEditing(customer)}
-                            className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                            className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
                           >
                             Edit
                           </button>
@@ -213,7 +215,7 @@ export function CustomersManager({
                           <button
                             type="button"
                             onClick={() => void deactivate(customer)}
-                            className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+                            className="rounded border border-rose-200 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50"
                           >
                             Deactivate
                           </button>

@@ -75,7 +75,7 @@ export function TrackingPanel({
           {permissions.manageStatus && (
             <Panel title="Overall job status" description="This is the job milestone only; freight, customs, transport and finance have their own dimensions.">
               {nextStatuses.length === 0 ? (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-slate-500">
                   This job is in a terminal state. No further status changes are allowed.
                 </p>
               ) : (
@@ -120,7 +120,7 @@ export function TrackingPanel({
                 <Field label="Location">
                   <input name="location" className={inputClass} />
                 </Field>
-                <label className="flex items-center gap-2 text-sm text-gray-700">
+                <label className="flex items-center gap-2 text-sm text-slate-700">
                   <input type="checkbox" name="isCustomerVisible" />
                   Visible to the customer
                 </label>
@@ -141,7 +141,7 @@ export function TrackingPanel({
           <select
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
             aria-label="Filter by category"
           >
             {CATEGORIES.map((item) => (
@@ -153,13 +153,13 @@ export function TrackingPanel({
         }
       >
         {events.length === 0 ? (
-          <p className="text-sm text-gray-500">No events in this category.</p>
+          <p className="text-sm text-slate-500">No events in this category.</p>
         ) : (
           <ol className="space-y-4">
             {events.map((event) => (
               <li key={event.id} className="border-l-2 border-blue-200 pl-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                     {event.category}
                   </span>
                   {event.status && (
@@ -168,14 +168,14 @@ export function TrackingPanel({
                       tone={SHIPMENT_STATUS_TONES[event.status as keyof typeof SHIPMENT_STATUS_TONES] ?? "neutral"}
                     />
                   )}
-                  <span className="text-xs text-gray-500">{formatDateTime(event.eventAt)}</span>
-                  {event.location && <span className="text-xs text-gray-500">· {event.location}</span>}
-                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                  <span className="text-xs text-slate-500">{formatDateTime(event.eventAt)}</span>
+                  {event.location && <span className="text-xs text-slate-500">· {event.location}</span>}
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                     {event.isCustomerVisible ? "Customer visible" : "Internal"}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-gray-900">{event.description}</p>
-                <p className="text-xs text-gray-500">
+                <p className="mt-1 text-sm text-slate-900">{event.description}</p>
+                <p className="text-xs text-slate-500">
                   {event.source.replaceAll("_", " ").toLowerCase()}
                   {event.createdByEmail ? ` · ${event.createdByEmail}` : ""}
                 </p>

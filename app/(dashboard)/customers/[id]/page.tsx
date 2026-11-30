@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CustomerDetail } from "@/components/dashboard/customer-detail";
+import { PageLoading } from "@/components/ui/page-loading";
 import { requirePageAuth } from "@/lib/auth";
 import { getCustomer } from "@/lib/data/customers";
 import { listShipments } from "@/lib/data/shipments";
@@ -30,7 +31,7 @@ export default async function CustomerPage({
 }) {
   const { id } = await params;
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Loading customer…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <CustomerPageContent id={id} />
     </Suspense>
   );

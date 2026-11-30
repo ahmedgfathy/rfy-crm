@@ -80,6 +80,8 @@ Useful commands:
 | `pnpm db:sync-rbac` | Install new permissions on built-in roles |
 | `pnpm db:studio` | Browse the database |
 | `pnpm db:seed` | Install roles/permissions and bootstrap admin |
+| `pnpm db:seed-demo` | Curated cross-module demo dataset |
+| `pnpm db:seed-demo-50` | Idempotent 50 records per module (re-runnable) |
 | `pnpm db:backup` | Verified SQLite backup into `backups/` |
 | `./scripts/api-examples.sh` | cURL walkthrough including logistics flow |
 

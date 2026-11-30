@@ -6,6 +6,7 @@ import { useState } from "react";
 import { SupplierForm } from "@/components/dashboard/supplier-form";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Modal } from "@/components/ui/modal";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { readError } from "@/lib/client-api";
 import type { ShipmentDto, SupplierDto } from "@/lib/dto";
@@ -46,41 +47,40 @@ export function SupplierDetail({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-gray-500">{supplier.code}</p>
-          <h1 className="text-2xl font-semibold text-gray-900">{supplier.name}</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            {SUPPLIER_TYPE_LABELS[supplier.type as keyof typeof SUPPLIER_TYPE_LABELS] ??
-              supplier.type}{" "}
-            · {supplier.status}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {canUpdate && (
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Edit
-            </button>
-          )}
-          {canDelete && (
-            <button
-              type="button"
-              onClick={() => void deactivate()}
-              className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
-            >
-              Deactivate
-            </button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={supplier.code}
+        title={supplier.name}
+        description={`${
+          SUPPLIER_TYPE_LABELS[supplier.type as keyof typeof SUPPLIER_TYPE_LABELS] ??
+          supplier.type
+        } · ${supplier.status}`}
+        actions={
+          <>
+            {canUpdate && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10"
+              >
+                Edit
+              </button>
+            )}
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => void deactivate()}
+                className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-200 transition hover:bg-rose-500/20"
+              >
+                Deactivate
+              </button>
+            )}
+          </>
+        }
+      />
 
       <ErrorBanner message={error} />
 
-      <section className="grid gap-4 rounded-xl border border-gray-200 bg-white p-6 sm:grid-cols-2">
+      <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-2 shadow-sm">
         <Detail label="Contact" value={supplier.contactName} />
         <Detail label="Email" value={supplier.email} />
         <Detail label="Phone" value={supplier.phone} />
@@ -94,17 +94,17 @@ export function SupplierDetail({
         )}
       </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Shipments</h2>
-          <span className="text-sm text-gray-500">{supplier.shipmentCount ?? shipments.length} total</span>
+          <span className="text-sm text-slate-500">{supplier.shipmentCount ?? shipments.length} total</span>
         </div>
         {shipments.length === 0 ? (
-          <p className="text-sm text-gray-500">No shipments assigned to this provider yet.</p>
+          <p className="text-sm text-slate-500">No shipments assigned to this provider yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2">Reference</th>
                   <th className="py-2">Customer</th>
@@ -114,14 +114,14 @@ export function SupplierDetail({
               </thead>
               <tbody>
                 {shipments.map((shipment) => (
-                  <tr key={shipment.id} className="border-t border-gray-100">
+                  <tr key={shipment.id} className="border-t border-slate-100">
                     <td className="py-2">
                       <Link href={`/shipments/${shipment.id}`} className="text-blue-700 hover:underline">
                         {shipment.reference}
                       </Link>
                     </td>
-                    <td className="py-2 text-gray-600">{shipment.customerName}</td>
-                    <td className="py-2 text-gray-600">
+                    <td className="py-2 text-slate-600">{shipment.customerName}</td>
+                    <td className="py-2 text-slate-600">
                       {[shipment.originCity, shipment.destinationCity].filter(Boolean).join(" → ") || "—"}
                     </td>
                     <td className="py-2">
@@ -165,8 +165,8 @@ export function SupplierDetail({
 function Detail({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-1 text-sm text-gray-900">{value || "—"}</p>
+      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-1 text-sm text-slate-900">{value || "—"}</p>
     </div>
   );
 }

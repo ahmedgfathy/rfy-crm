@@ -113,83 +113,85 @@ export function ShipmentsManager({
 
   return (
     <section className="space-y-6">
-      <div className="space-y-3 sm:flex sm:flex-wrap sm:items-end sm:justify-between sm:gap-4 sm:space-y-0">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const term = searchInput.trim();
-            setSearch(term);
-            void load(1, term, status, transportMode);
-          }}
-          className="grid w-full gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:items-end"
-        >
-          <label className="text-sm text-gray-700">
-            {t(locale, "shipments.search")}
-            <input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder={t(locale, "shipments.searchPlaceholder")}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 sm:w-auto"
-            />
-          </label>
-          <label className="text-sm text-gray-700">
-            {t(locale, "shipments.status")}
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value);
-                void load(1, search, event.target.value, transportMode);
-              }}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 sm:w-auto"
-            >
-              <option value="">{t(locale, "shipments.all")}</option>
-              {SHIPMENT_STATUSES.map((item) => (
-                <option key={item} value={item}>
-                  {t(locale, `status.${item}` as Parameters<typeof t>[1])}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm text-gray-700">
-            {t(locale, "shipments.mode")}
-            <select
-              value={transportMode}
-              onChange={(event) => {
-                setTransportMode(event.target.value);
-                void load(1, search, status, event.target.value);
-              }}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 sm:w-auto"
-            >
-              <option value="">{t(locale, "shipments.all")}</option>
-              {TRANSPORT_MODES.map((item) => (
-                <option key={item} value={item}>
-                  {domainLabel(locale, "mode", item, TRANSPORT_MODE_LABELS[item])}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="w-full rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white sm:w-auto">
-            {t(locale, "shipments.search")}
-          </button>
-        </form>
-
-        {canCreate && (
-          <button
-            type="button"
-            onClick={() => setEditing("new")}
-            disabled={customers.length === 0}
-            title={customers.length === 0 ? t(locale, "shipments.customerFirst") : undefined}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="space-y-3 sm:flex sm:flex-wrap sm:items-end sm:justify-between sm:gap-4 sm:space-y-0">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const term = searchInput.trim();
+              setSearch(term);
+              void load(1, term, status, transportMode);
+            }}
+            className="grid w-full gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:items-end"
           >
-            {t(locale, "shipments.new")}
-          </button>
-        )}
+            <label className="text-sm font-medium text-slate-700">
+              {t(locale, "shipments.search")}
+              <input
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder={t(locale, "shipments.searchPlaceholder")}
+                className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 sm:w-auto"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              {t(locale, "shipments.status")}
+              <select
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  void load(1, search, event.target.value, transportMode);
+                }}
+                className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 sm:w-auto"
+              >
+                <option value="">{t(locale, "shipments.all")}</option>
+                {SHIPMENT_STATUSES.map((item) => (
+                  <option key={item} value={item}>
+                    {t(locale, `status.${item}` as Parameters<typeof t>[1])}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              {t(locale, "shipments.mode")}
+              <select
+                value={transportMode}
+                onChange={(event) => {
+                  setTransportMode(event.target.value);
+                  void load(1, search, status, event.target.value);
+                }}
+                className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 sm:w-auto"
+              >
+                <option value="">{t(locale, "shipments.all")}</option>
+                {TRANSPORT_MODES.map((item) => (
+                  <option key={item} value={item}>
+                    {domainLabel(locale, "mode", item, TRANSPORT_MODE_LABELS[item])}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="w-full rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 sm:w-auto">
+              {t(locale, "shipments.search")}
+            </button>
+          </form>
+
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => setEditing("new")}
+              disabled={customers.length === 0}
+              title={customers.length === 0 ? t(locale, "shipments.customerFirst") : undefined}
+              className="w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
+            >
+              {t(locale, "shipments.new")}
+            </button>
+          )}
+        </div>
       </div>
 
       <ErrorBanner message={error} />
 
       {customers.length === 0 && (
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           {t(locale, "shipments.noCustomers")}
         </p>
       )}
@@ -205,7 +207,7 @@ export function ShipmentsManager({
           {shipments.map((shipment) => (
             <li
               key={shipment.id}
-              className="space-y-2 rounded-xl border border-gray-200 bg-white p-4"
+              className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <Link
@@ -223,8 +225,8 @@ export function ShipmentsManager({
                   }
                 />
               </div>
-              <p className="text-sm text-gray-800">{shipment.customerName}</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm text-slate-800">{shipment.customerName}</p>
+              <p className="text-xs text-slate-500">
                 {[shipment.originCity, shipment.destinationCity]
                   .filter(Boolean)
                   .join(" → ") || "—"}{" · "}
@@ -240,7 +242,7 @@ export function ShipmentsManager({
               <div className="flex flex-wrap gap-2 pt-1">
                 <Link
                   href={`/shipments/${shipment.id}`}
-                  className="rounded border border-gray-300 px-3 py-2 text-xs hover:bg-gray-50"
+                  className="rounded border border-slate-300 px-3 py-2 text-xs hover:bg-slate-50"
                 >
                   {t(locale, "shipments.view")}
                 </Link>
@@ -248,7 +250,7 @@ export function ShipmentsManager({
                   <button
                     type="button"
                     onClick={() => setEditing(shipment)}
-                    className="rounded border border-gray-300 px-3 py-2 text-xs hover:bg-gray-50"
+                    className="rounded border border-slate-300 px-3 py-2 text-xs hover:bg-slate-50"
                   >
                     {t(locale, "shipments.edit")}
                   </button>
@@ -257,7 +259,7 @@ export function ShipmentsManager({
                   <button
                     type="button"
                     onClick={() => void cancelShipment(shipment)}
-                    className="rounded border border-red-200 px-3 py-2 text-xs text-red-700 hover:bg-red-50"
+                    className="rounded border border-rose-200 px-3 py-2 text-xs text-rose-700 hover:bg-rose-50"
                   >
                     {t(locale, "shipments.archive")}
                   </button>
@@ -266,9 +268,9 @@ export function ShipmentsManager({
             </li>
           ))}
         </ul>
-        <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white md:block">
-          <table className="w-full text-left text-sm text-gray-800">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white md:block shadow-sm">
+          <table className="w-full text-left text-sm text-slate-800">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3">{t(locale, "shipments.reference")}</th>
                 <th className="px-4 py-3">{t(locale, "shipments.customer")}</th>
@@ -281,13 +283,13 @@ export function ShipmentsManager({
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                  <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
                     {t(locale, "shipments.loading")}
                   </td>
                 </tr>
               ) : (
                 shipments.map((shipment) => (
-                  <tr key={shipment.id} className="border-t border-gray-100">
+                  <tr key={shipment.id} className="border-t border-slate-100">
                     <td className="px-4 py-3">
                       <Link
                         href={`/shipments/${shipment.id}`}
@@ -295,12 +297,12 @@ export function ShipmentsManager({
                       >
                         {shipment.reference}
                       </Link>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-slate-500">
                         {new Date(shipment.createdAt).toLocaleDateString()}
                       </div>
                     </td>
                     <td className="px-4 py-3">{shipment.customerName}</td>
-                    <td className="px-4 py-3 text-gray-600">
+                    <td className="px-4 py-3 text-slate-600">
                       {[shipment.originCity, shipment.destinationCity].filter(Boolean).join(" → ") ||
                         "—"}
                     </td>
@@ -328,7 +330,7 @@ export function ShipmentsManager({
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/shipments/${shipment.id}`}
-                          className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                          className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
                         >
                           {t(locale, "shipments.view")}
                         </Link>
@@ -336,7 +338,7 @@ export function ShipmentsManager({
                           <button
                             type="button"
                             onClick={() => setEditing(shipment)}
-                            className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                            className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
                           >
                             {t(locale, "shipments.edit")}
                           </button>
@@ -345,7 +347,7 @@ export function ShipmentsManager({
                           <button
                             type="button"
                             onClick={() => void cancelShipment(shipment)}
-                            className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+                            className="rounded border border-rose-200 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50"
                           >
                             {t(locale, "shipments.archive")}
                           </button>

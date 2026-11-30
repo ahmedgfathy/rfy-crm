@@ -41,7 +41,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <div>
-        <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
+        <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-700">
           {t(locale, "login.email")}
         </label>
         <input
@@ -54,12 +54,12 @@ export function LoginForm({ locale }: { locale: Locale }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder={t(locale, "login.emailPlaceholder")}
-          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700">
+        <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-700">
           {t(locale, "login.password")}
         </label>
         <input
@@ -71,12 +71,12 @@ export function LoginForm({ locale }: { locale: Locale }) {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder={t(locale, "login.passwordPlaceholder")}
-          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </p>
       )}
@@ -84,7 +84,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+        className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
       >
         {loading ? t(locale, "login.submitting") : t(locale, "login.submit")}
       </button>

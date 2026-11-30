@@ -102,75 +102,77 @@ export function SuppliersManager({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const term = searchInput.trim();
-            setSearch(term);
-            void load(1, term, type, status);
-          }}
-          className="flex flex-wrap items-end gap-2"
-        >
-          <label className="text-sm text-gray-700">
-            Search
-            <input
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Name, code, email or phone"
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
-            />
-          </label>
-          <label className="text-sm text-gray-700">
-            Type
-            <select
-              value={type}
-              onChange={(event) => {
-                setType(event.target.value);
-                void load(1, search, event.target.value, status);
-              }}
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
-            >
-              <option value="">All</option>
-              {SUPPLIER_TYPES.map((item) => (
-                <option key={item} value={item}>
-                  {SUPPLIER_TYPE_LABELS[item]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm text-gray-700">
-            Status
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value);
-                void load(1, search, type, event.target.value);
-              }}
-              className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
-            >
-              <option value="">All</option>
-              {SUPPLIER_STATUSES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white">
-            Search
-          </button>
-        </form>
-
-        {canCreate && (
-          <button
-            type="button"
-            onClick={() => setEditing("new")}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const term = searchInput.trim();
+              setSearch(term);
+              void load(1, term, type, status);
+            }}
+            className="flex flex-wrap items-end gap-2"
           >
-            New supplier
-          </button>
-        )}
+            <label className="text-sm font-medium text-slate-700">
+              Search
+              <input
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Name, code, email or phone"
+                className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Type
+              <select
+                value={type}
+                onChange={(event) => {
+                  setType(event.target.value);
+                  void load(1, search, event.target.value, status);
+                }}
+                className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              >
+                <option value="">All</option>
+                {SUPPLIER_TYPES.map((item) => (
+                  <option key={item} value={item}>
+                    {SUPPLIER_TYPE_LABELS[item]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Status
+              <select
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  void load(1, search, type, event.target.value);
+                }}
+                className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              >
+                <option value="">All</option>
+                {SUPPLIER_STATUSES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+              Search
+            </button>
+          </form>
+
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => setEditing("new")}
+              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            >
+              New supplier
+            </button>
+          )}
+        </div>
       </div>
 
       <ErrorBanner message={error} />
@@ -181,9 +183,9 @@ export function SuppliersManager({
           description="Add carriers, freight forwarders and customs brokers here."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-          <table className="w-full text-left text-sm text-gray-800">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full text-left text-sm text-slate-800">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3">Supplier</th>
                 <th className="px-4 py-3">Type</th>
@@ -196,25 +198,25 @@ export function SuppliersManager({
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                  <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
                     Loading…
                   </td>
                 </tr>
               ) : (
                 suppliers.map((supplier) => (
-                  <tr key={supplier.id} className="border-t border-gray-100">
+                  <tr key={supplier.id} className="border-t border-slate-100">
                     <td className="px-4 py-3">
                       <Link href={`/suppliers/${supplier.id}`} className="font-medium text-blue-700 hover:underline">
                         {supplier.name}
                       </Link>
-                      <div className="text-xs text-gray-500">{supplier.code}</div>
+                      <div className="text-xs text-slate-500">{supplier.code}</div>
                     </td>
                     <td className="px-4 py-3">
                       {SUPPLIER_TYPE_LABELS[supplier.type as keyof typeof SUPPLIER_TYPE_LABELS] ?? supplier.type}
                     </td>
                     <td className="px-4 py-3">
                       <div>{supplier.contactName ?? "—"}</div>
-                      <div className="text-xs text-gray-500">{supplier.phone ?? supplier.email ?? ""}</div>
+                      <div className="text-xs text-slate-500">{supplier.phone ?? supplier.email ?? ""}</div>
                     </td>
                     <td className="px-4 py-3">{supplier.shipmentCount ?? 0}</td>
                     <td className="px-4 py-3">
@@ -227,7 +229,7 @@ export function SuppliersManager({
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/suppliers/${supplier.id}`}
-                          className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                          className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
                         >
                           View
                         </Link>
@@ -235,7 +237,7 @@ export function SuppliersManager({
                           <button
                             type="button"
                             onClick={() => setEditing(supplier)}
-                            className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                            className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
                           >
                             Edit
                           </button>
@@ -244,7 +246,7 @@ export function SuppliersManager({
                           <button
                             type="button"
                             onClick={() => void deactivate(supplier)}
-                            className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+                            className="rounded border border-rose-200 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50"
                           >
                             Deactivate
                           </button>

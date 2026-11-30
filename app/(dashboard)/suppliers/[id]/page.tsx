@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SupplierDetail } from "@/components/dashboard/supplier-detail";
+import { PageLoading } from "@/components/ui/page-loading";
 import { requirePageAuth } from "@/lib/auth";
 import { listShipments } from "@/lib/data/shipments";
 import { getSupplier } from "@/lib/data/suppliers";
@@ -30,7 +31,7 @@ export default async function SupplierPage({
 }) {
   const { id } = await params;
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Loading supplier…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <SupplierPageContent id={id} />
     </Suspense>
   );

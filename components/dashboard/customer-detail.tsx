@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CustomerForm } from "@/components/dashboard/customer-form";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Modal } from "@/components/ui/modal";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { readError } from "@/lib/client-api";
 import type { CustomerDto, ShipmentDto } from "@/lib/dto";
@@ -42,39 +43,37 @@ export function CustomerDetail({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-gray-500">{customer.code}</p>
-          <h1 className="text-2xl font-semibold text-gray-900">{customer.name}</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            {customer.type === "COMPANY" ? "Company" : "Individual"} · {customer.status}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {canUpdate && (
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Edit
-            </button>
-          )}
-          {canDelete && (
-            <button
-              type="button"
-              onClick={() => void deactivate()}
-              className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
-            >
-              Deactivate
-            </button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={customer.code}
+        title={customer.name}
+        description={`${customer.type === "COMPANY" ? "Company" : "Individual"} · ${customer.status}`}
+        actions={
+          <>
+            {canUpdate && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10"
+              >
+                Edit
+              </button>
+            )}
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => void deactivate()}
+                className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-200 transition hover:bg-rose-500/20"
+              >
+                Deactivate
+              </button>
+            )}
+          </>
+        }
+      />
 
       <ErrorBanner message={error} />
 
-      <section className="grid gap-4 rounded-xl border border-gray-200 bg-white p-6 sm:grid-cols-2">
+      <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-2 shadow-sm">
         <Detail label="Company" value={customer.companyName} />
         <Detail label="Email" value={customer.email} />
         <Detail label="Phone" value={customer.phone} />
@@ -89,12 +88,12 @@ export function CustomerDetail({
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-3 text-lg font-semibold">Contacts</h2>
           {customer.contacts.length === 0 ? (
-            <p className="text-sm text-gray-500">No contacts recorded.</p>
+            <p className="text-sm text-slate-500">No contacts recorded.</p>
           ) : (
-            <ul className="divide-y divide-gray-100 text-sm">
+            <ul className="divide-y divide-slate-100 text-sm">
               {customer.contacts.map((contact) => (
                 <li key={contact.id} className="py-2">
                   <div className="font-medium">
@@ -105,7 +104,7 @@ export function CustomerDetail({
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-slate-500">
                     {[contact.title, contact.email, contact.phone].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </li>
@@ -114,12 +113,12 @@ export function CustomerDetail({
           )}
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-3 text-lg font-semibold">Addresses</h2>
           {customer.addresses.length === 0 ? (
-            <p className="text-sm text-gray-500">No addresses recorded.</p>
+            <p className="text-sm text-slate-500">No addresses recorded.</p>
           ) : (
-            <ul className="divide-y divide-gray-100 text-sm">
+            <ul className="divide-y divide-slate-100 text-sm">
               {customer.addresses.map((address) => (
                 <li key={address.id} className="py-2">
                   <div className="font-medium">
@@ -130,7 +129,7 @@ export function CustomerDetail({
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-slate-500">
                     {[address.line1, address.line2, address.city, address.state, address.country]
                       .filter(Boolean)
                       .join(", ")}
@@ -142,17 +141,17 @@ export function CustomerDetail({
         </div>
       </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Shipments</h2>
-          <span className="text-sm text-gray-500">{customer.shipmentCount ?? shipments.length} total</span>
+          <span className="text-sm text-slate-500">{customer.shipmentCount ?? shipments.length} total</span>
         </div>
         {shipments.length === 0 ? (
-          <p className="text-sm text-gray-500">No shipments for this customer yet.</p>
+          <p className="text-sm text-slate-500">No shipments for this customer yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2">Reference</th>
                   <th className="py-2">Route</th>
@@ -162,13 +161,13 @@ export function CustomerDetail({
               </thead>
               <tbody>
                 {shipments.map((shipment) => (
-                  <tr key={shipment.id} className="border-t border-gray-100">
+                  <tr key={shipment.id} className="border-t border-slate-100">
                     <td className="py-2">
                       <Link href={`/shipments/${shipment.id}`} className="text-blue-700 hover:underline">
                         {shipment.reference}
                       </Link>
                     </td>
-                    <td className="py-2 text-gray-600">
+                    <td className="py-2 text-slate-600">
                       {[shipment.originCity, shipment.destinationCity].filter(Boolean).join(" → ") || "—"}
                     </td>
                     <td className="py-2">
@@ -177,7 +176,7 @@ export function CustomerDetail({
                         tone={SHIPMENT_STATUS_TONES[shipment.status as keyof typeof SHIPMENT_STATUS_TONES] ?? "neutral"}
                       />
                     </td>
-                    <td className="py-2 text-gray-500">
+                    <td className="py-2 text-slate-500">
                       {new Date(shipment.createdAt).toLocaleDateString()}
                     </td>
                   </tr>
@@ -207,8 +206,8 @@ export function CustomerDetail({
 function Detail({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-1 text-sm text-gray-900">{value || "—"}</p>
+      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-1 text-sm text-slate-900">{value || "—"}</p>
     </div>
   );
 }

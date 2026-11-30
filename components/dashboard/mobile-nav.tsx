@@ -13,10 +13,12 @@ export type MobileNavGroup = {
 export function MobileNav({
   label,
   closeLabel,
+  websiteLabel = "Website",
   groups,
 }: {
   label: string;
   closeLabel: string;
+  websiteLabel?: string;
   groups: MobileNavGroup[];
 }) {
   const pathname = usePathname();
@@ -51,7 +53,7 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls="mobile-navigation"
         onClick={() => setOpen(true)}
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 lg:hidden"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"
       >
         <svg
           aria-hidden="true"
@@ -81,12 +83,12 @@ export function MobileNav({
             aria-label={label}
             className="absolute inset-y-0 start-0 flex w-80 max-w-[85vw] flex-col bg-white shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-              <span className="text-sm font-semibold text-gray-900">{label}</span>
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <span className="text-sm font-semibold text-slate-900">{label}</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50"
+                className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
                 aria-label={closeLabel}
               >
                 <svg
@@ -107,7 +109,7 @@ export function MobileNav({
               {visibleGroups.map((group, index) => (
                 <div key={group.title ?? `group-${index}`} className="mb-3 last:mb-0">
                   {group.title && (
-                    <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                    <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                       {group.title}
                     </p>
                   )}
@@ -120,10 +122,10 @@ export function MobileNav({
                         key={item.href}
                         href={item.href}
                         onClick={() => setOpen(false)}
-                        className={`block rounded-lg px-3 py-3 text-sm ${
+                        className={`block rounded-xl px-3 py-3 text-sm ${
                           active
                             ? "bg-blue-50 font-semibold text-blue-700"
-                            : "text-gray-700 hover:bg-gray-50"
+                            : "text-slate-700 hover:bg-slate-50"
                         }`}
                       >
                         {item.label}
@@ -132,6 +134,17 @@ export function MobileNav({
                   })}
                 </div>
               ))}
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <Link
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {websiteLabel}
+                </Link>
+              </div>
             </nav>
           </div>
         </div>

@@ -5,9 +5,9 @@ import { useState } from "react";
 import { readError } from "@/lib/client-api";
 
 export const inputClass =
-  "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900";
+  "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900";
 
-export const labelClass = "block text-sm text-gray-700";
+export const labelClass = "block text-sm text-slate-700";
 
 export function Field({
   label,
@@ -22,7 +22,7 @@ export function Field({
     <label className={labelClass}>
       {label}
       {children}
-      {hint && <span className="mt-1 block text-xs text-gray-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
   );
 }
@@ -39,11 +39,11 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-5">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-          {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
+          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+          {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
         </div>
         {actions}
       </div>
@@ -53,7 +53,7 @@ export function Panel({
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-lg bg-gray-50 px-3 py-4 text-sm text-gray-500">{children}</p>;
+  return <p className="rounded-xl bg-slate-50 px-3 py-4 text-sm text-slate-500">{children}</p>;
 }
 
 export function toMinorInput(minor: number | null | undefined) {
@@ -128,8 +128,8 @@ export function ActionFeedback({
   if (!error && !notice) return null;
   return (
     <p
-      className={`rounded-lg px-3 py-2 text-sm ${
-        error ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"
+      className={`rounded-xl px-3 py-2 text-sm ${
+        error ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
       }`}
     >
       {error ?? notice}
@@ -154,8 +154,8 @@ export function SubmitButton({
       disabled={busy || disabled}
       className={
         variant === "primary"
-          ? "rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-          : "rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 disabled:opacity-60"
+          ? "rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+          : "rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-60"
       }
     >
       {busy ? "Working…" : children}

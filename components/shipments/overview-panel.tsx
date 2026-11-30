@@ -95,7 +95,7 @@ export function OverviewPanel({
                   message: "Job closed",
                 });
               }}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700"
             >
               {closeAction.busy ? "Closing…" : "Close job"}
             </button>
@@ -235,7 +235,7 @@ export function OverviewPanel({
           workspace.documentCheck.invalid.length > 0) && (
           <div className="mb-4 space-y-2">
             {workspace.documentCheck.missing.length > 0 && (
-              <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
                 Missing:{" "}
                 {workspace.documentCheck.missing
                   .map((type) => DOCUMENT_TYPE_LABELS[type as DocumentType] ?? type)
@@ -243,7 +243,7 @@ export function OverviewPanel({
               </p>
             )}
             {workspace.documentCheck.invalid.length > 0 && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+              <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 Not valid:{" "}
                 {workspace.documentCheck.invalid
                   .map((type) => DOCUMENT_TYPE_LABELS[type as DocumentType] ?? type)
@@ -256,9 +256,9 @@ export function OverviewPanel({
           {workspace.documentCheck.required.map((type) => {
             const present = workspace.documents.some((document) => document.type === type);
             return (
-              <li key={type} className="flex items-center justify-between rounded border border-gray-200 px-3 py-2">
+              <li key={type} className="flex items-center justify-between rounded border border-slate-200 px-3 py-2">
                 <span>{DOCUMENT_TYPE_LABELS[type as DocumentType] ?? type}</span>
-                <span className={present ? "text-green-700" : "text-amber-700"}>
+                <span className={present ? "text-emerald-700" : "text-amber-700"}>
                   {present ? "Recorded" : "Missing"}
                 </span>
               </li>
@@ -272,13 +272,13 @@ export function OverviewPanel({
           title="Configured regulatory requirements"
           description="Maintained per commodity category; verify current requirements with the licensed broker."
         >
-          <ul className="divide-y divide-gray-100 text-sm">
+          <ul className="divide-y divide-slate-100 text-sm">
             {workspace.requirements.map((requirement) => (
               <li key={requirement.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span>
                   <strong>{requirement.authority}</strong> · {requirement.documentType}
                 </span>
-                <span className="text-gray-500">
+                <span className="text-slate-500">
                   {requirement.isMandatory ? "Mandatory" : "Optional"}
                   {requirement.notes ? ` · ${requirement.notes}` : ""}
                 </span>
@@ -290,11 +290,11 @@ export function OverviewPanel({
 
       <Panel title="Warehouse and handling" description="Storage is not proof of customs release.">
         {workspace.movements.length === 0 ? (
-          <p className="text-sm text-gray-500">No warehouse movements recorded.</p>
+          <p className="text-sm text-slate-500">No warehouse movements recorded.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2">Warehouse</th>
                   <th className="py-2">Type</th>
@@ -305,7 +305,7 @@ export function OverviewPanel({
               </thead>
               <tbody>
                 {workspace.movements.map((movement) => (
-                  <tr key={movement.id} className="border-t border-gray-100">
+                  <tr key={movement.id} className="border-t border-slate-100">
                     <td className="py-2">
                       {movement.warehouseName} ({movement.warehouseCode})
                     </td>
@@ -353,7 +353,7 @@ export function OverviewPanel({
                 <option value="CONTAINER">Container</option>
               </select>
             </Field>
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex items-center gap-2 text-sm text-slate-700">
               <input type="checkbox" name="customsSupervised" />
               Customs-supervised
             </label>
@@ -371,8 +371,8 @@ export function OverviewPanel({
 function Item({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-gray-500">{label}</dt>
-      <dd className="mt-1 text-sm text-gray-900">{value || "—"}</dd>
+      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="mt-1 text-sm text-slate-900">{value || "—"}</dd>
     </div>
   );
 }

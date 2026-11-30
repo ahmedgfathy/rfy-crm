@@ -33,3 +33,46 @@ body {
   color: var(--foreground);
   font-family: var(--font-app-sans);
 }
+
+/* Shared control styling for the operations UI. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+select,
+textarea {
+  border-radius: 0.75rem;
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #3b82f6;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #2563eb;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

@@ -150,12 +150,12 @@ export function CustomerForm({
   return (
     <form onSubmit={submit} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Customer type
           <select
             value={type}
             onChange={(event) => setType(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           >
             {CUSTOMER_TYPES.map((item) => (
               <option key={item} value={item}>
@@ -164,12 +164,12 @@ export function CustomerForm({
             ))}
           </select>
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Status
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           >
             {CUSTOMER_STATUSES.map((item) => (
               <option key={item} value={item}>
@@ -180,74 +180,74 @@ export function CustomerForm({
         </label>
       </div>
 
-      <label className="block text-sm text-gray-700">
+      <label className="block text-sm text-slate-700">
         Display name *
         <input
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
         />
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Company name
           <input
             value={companyName}
             onChange={(event) => setCompanyName(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Email
           <input
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Phone
           <input
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Tax number
           <input
             value={taxNumber}
             onChange={(event) => setTaxNumber(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Commercial registration
           <input
             value={commercialRegistration}
             onChange={(event) => setCommercialRegistration(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
       </div>
 
-      <label className="block text-sm text-gray-700">
+      <label className="block text-sm text-slate-700">
         Internal notes
         <textarea
           rows={2}
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
         />
       </label>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-gray-800">Contact persons</legend>
+        <legend className="text-sm font-semibold text-slate-800">Contact persons</legend>
         {contacts.map((contact, index) => (
-          <div key={index} className="grid gap-2 rounded-lg border border-gray-200 p-3 sm:grid-cols-2">
+          <div key={index} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2">
             <input
               placeholder="Name"
               value={contact.name}
@@ -258,7 +258,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="Title"
@@ -270,7 +270,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="Email"
@@ -282,7 +282,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="Phone"
@@ -294,9 +294,9 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
-            <label className="flex items-center gap-2 text-xs text-gray-600">
+            <label className="flex items-center gap-2 text-xs text-slate-600">
               <input
                 type="checkbox"
                 checked={contact.isPrimary}
@@ -313,7 +313,7 @@ export function CustomerForm({
             <button
               type="button"
               onClick={() => setContacts((current) => current.filter((_, i) => i !== index))}
-              className="justify-self-start rounded border border-red-200 px-2 py-1 text-xs text-red-700"
+              className="justify-self-start rounded border border-rose-200 px-2 py-1 text-xs text-rose-700"
             >
               Remove
             </button>
@@ -322,16 +322,16 @@ export function CustomerForm({
         <button
           type="button"
           onClick={() => setContacts((current) => [...current, { ...emptyContact }])}
-          className="rounded border border-gray-300 px-3 py-1 text-xs text-gray-700"
+          className="rounded border border-slate-300 px-3 py-1 text-xs text-slate-700"
         >
           Add contact
         </button>
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-gray-800">Addresses</legend>
+        <legend className="text-sm font-semibold text-slate-800">Addresses</legend>
         {addresses.map((address, index) => (
-          <div key={index} className="grid gap-2 rounded-lg border border-gray-200 p-3 sm:grid-cols-2">
+          <div key={index} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2">
             <select
               value={address.type}
               onChange={(event) =>
@@ -343,7 +343,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             >
               <option value="SHIPPING">Shipping</option>
               <option value="BILLING">Billing</option>
@@ -358,7 +358,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="Address line 1 *"
@@ -370,7 +370,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="sm:col-span-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="Address line 2"
@@ -382,7 +382,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="sm:col-span-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="City"
@@ -394,7 +394,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="State"
@@ -406,7 +406,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="Postal code"
@@ -418,7 +418,7 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
             <input
               placeholder="Country"
@@ -430,9 +430,9 @@ export function CustomerForm({
                   ),
                 )
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
-            <label className="flex items-center gap-2 text-xs text-gray-600">
+            <label className="flex items-center gap-2 text-xs text-slate-600">
               <input
                 type="checkbox"
                 checked={address.isPrimary}
@@ -449,7 +449,7 @@ export function CustomerForm({
             <button
               type="button"
               onClick={() => setAddresses((current) => current.filter((_, i) => i !== index))}
-              className="justify-self-start rounded border border-red-200 px-2 py-1 text-xs text-red-700"
+              className="justify-self-start rounded border border-rose-200 px-2 py-1 text-xs text-rose-700"
             >
               Remove
             </button>
@@ -458,22 +458,22 @@ export function CustomerForm({
         <button
           type="button"
           onClick={() => setAddresses((current) => [...current, { ...emptyAddress }])}
-          className="rounded border border-gray-300 px-3 py-1 text-xs text-gray-700"
+          className="rounded border border-slate-300 px-3 py-1 text-xs text-slate-700"
         >
           Add address
         </button>
       </fieldset>
 
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
 
       <div className="flex justify-end gap-2 pt-2">
-        <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2 text-sm">
+        <button type="button" onClick={onCancel} className="rounded-xl border border-slate-300 px-4 py-2 text-sm">
           Cancel
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save customer"}
         </button>

@@ -234,16 +234,16 @@ export function FreightPanel({
                 <form
                   key={container.id}
                   onSubmit={(event) => updateContainer(event, container.id)}
-                  className="grid gap-2 rounded-lg border border-gray-200 p-3 sm:grid-cols-2 lg:grid-cols-5"
+                  className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2 lg:grid-cols-5"
                 >
                   <div>
                     <p className="font-medium">{container.number}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-slate-500">
                       {CONTAINER_TYPE_LABELS[container.type as keyof typeof CONTAINER_TYPE_LABELS] ?? container.type}
                       {container.sealNumber ? ` · seal ${container.sealNumber}` : ""}
                     </p>
                   </div>
-                  <label className="text-xs text-gray-600">
+                  <label className="text-xs text-slate-600">
                     Status
                     <select name="status" defaultValue={container.status} className={inputClass}>
                       {CONTAINER_STATUSES.map((status) => (
@@ -253,7 +253,7 @@ export function FreightPanel({
                       ))}
                     </select>
                   </label>
-                  <label className="text-xs text-gray-600">
+                  <label className="text-xs text-slate-600">
                     Empty return due
                     <input
                       name="emptyReturnDueAt"
@@ -262,7 +262,7 @@ export function FreightPanel({
                       className={inputClass}
                     />
                   </label>
-                  <label className="text-xs text-gray-600">
+                  <label className="text-xs text-slate-600">
                     Returned
                     <input
                       name="emptyReturnedAt"
@@ -318,8 +318,8 @@ export function FreightPanel({
 function Item({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-gray-500">{label}</dt>
-      <dd className="mt-1 text-sm text-gray-900">{value || "—"}</dd>
+      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="mt-1 text-sm text-slate-900">{value || "—"}</dd>
     </div>
   );
 }

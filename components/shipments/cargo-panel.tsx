@@ -37,14 +37,14 @@ export function CargoPanel({
       <Panel title="Parties" description="Shipper and consignee as declared on the transport document.">
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <p className="text-xs uppercase tracking-wide text-gray-500">Shipper</p>
+            <p className="text-xs uppercase tracking-wide text-slate-500">Shipper</p>
             <p className="mt-1 text-sm font-medium">{shipment.shipperName || "—"}</p>
-            <p className="text-sm text-gray-600">{shipment.shipperAddress || ""}</p>
+            <p className="text-sm text-slate-600">{shipment.shipperAddress || ""}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-gray-500">Consignee</p>
+            <p className="text-xs uppercase tracking-wide text-slate-500">Consignee</p>
             <p className="mt-1 text-sm font-medium">{shipment.consigneeName || "—"}</p>
-            <p className="text-sm text-gray-600">{shipment.consigneeAddress || ""}</p>
+            <p className="text-sm text-slate-600">{shipment.consigneeAddress || ""}</p>
           </div>
         </div>
       </Panel>
@@ -64,8 +64,8 @@ export function CargoPanel({
 function Item({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-gray-500">{label}</dt>
-      <dd className="mt-1 text-sm text-gray-900">{value || "—"}</dd>
+      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="mt-1 text-sm text-slate-900">{value || "—"}</dd>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ShipmentWorkspace } from "@/components/shipments/shipment-workspace";
+import { PageLoading } from "@/components/ui/page-loading";
 import { requirePageAuth } from "@/lib/auth";
 import { listCustomerOptions } from "@/lib/data/customers";
 import { getShipment, listAssigneeOptions } from "@/lib/data/shipments";
@@ -62,7 +63,7 @@ export default async function ShipmentPage({
 }) {
   const { id } = await params;
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Loading shipment…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <ShipmentPageContent id={id} />
     </Suspense>
   );

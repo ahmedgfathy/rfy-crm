@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AdminMenu, type NavItem } from "@/components/dashboard/admin-menu";
@@ -42,7 +43,30 @@ function buildItems(
     .map((item) => ({ href: item.href, label: t(locale, item.key) }));
 }
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+function DashboardSkeleton() {
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900" aria-busy="true">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:px-4 sm:py-4">
+          <div className="h-8 w-28 animate-pulse rounded bg-slate-200 sm:h-10 sm:w-36" />
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-4 sm:py-8">
+        <p className="text-sm text-slate-500">…</p>
+      </main>
+    </div>
+  );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
+  );
+}
+
+async function DashboardShell({ children }: { children: React.ReactNode }) {
   const auth = await requirePageAuth();
   const locale = await getLocale();
 
@@ -51,13 +75,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const adminItems = buildItems(auth, locale, ADMIN_NAV);
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <div
+        className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(59,130,246,0.10),_transparent_60%)]"
+        aria-hidden="true"
+      />
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-6">
             <MobileNav
               label={t(locale, "nav.menu")}
               closeLabel={t(locale, "nav.close")}
+              websiteLabel={t(locale, "nav.website")}
               groups={[
                 { items: navItems },
                 { title: t(locale, "nav.fleet"), items: fleetItems },
@@ -75,12 +104,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 className="h-8 w-auto sm:h-10"
               />
             </Link>
-            <div className="hidden items-center gap-0.5 lg:flex">
+            <div className="hidden items-center gap-1 lg:flex">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium text-gray-700 transition hover:bg-gray-100 hover:text-gray-900"
+                  className="whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                 >
                   {item.label}
                 </Link>
@@ -90,6 +119,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
+            >
+              {t(locale, "nav.website")}
+            </Link>
             <LocaleSwitcher locale={locale} />
             <LogoutButton
               label={t(locale, "nav.signOut")}
@@ -98,7 +135,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-4 sm:py-8">{children}</main>
+      <main className="relative mx-auto w-full max-w-6xl px-3 py-5 sm:px-4 sm:py-8">{children}</main>
     </div>
   );
 }

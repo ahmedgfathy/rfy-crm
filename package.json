@@ -13,6 +13,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed-demo": "tsx scripts/seed-demo.ts",
+    "db:seed-demo-50": "tsx scripts/seed-demo-50.ts",
     "db:sync-rbac": "tsx scripts/sync-rbac.ts",
     "db:studio": "prisma studio",
     "db:setup": "prisma generate && prisma migrate deploy && tsx scripts/sync-rbac.ts && tsx scripts/seed.ts",

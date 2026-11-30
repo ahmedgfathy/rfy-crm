@@ -1,4 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
+import { PageLoading } from "@/components/ui/page-loading";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requirePageAuth } from "@/lib/auth";
@@ -9,7 +12,7 @@ import { CUSTOMS_STATUSES, CUSTOMS_STATUS_LABELS, STATUS_TONES, type CustomsStat
 
 type Search = Promise<{ status?: string; search?: string; page?: string }>;
 
-export default async function CustomsPage({ searchParams }: { searchParams: Search }) {
+async function CustomsPageContent({ searchParams }: { searchParams: Search }) {
   await requirePageAuth("customs.view");
   const locale = await getLocale();
   const params = await searchParams;
@@ -31,27 +34,30 @@ export default async function CustomsPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{t(locale, "customs.title")}</h1>
-        <p className="mt-1 text-sm text-gray-500">{t(locale, "customs.subtitle")}</p>
-      </div>
+      <PageHeader
+        title={t(locale, "customs.title")}
+        description={t(locale, "customs.subtitle")}
+      />
 
-      <form method="get" className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">
-        <label className="text-sm text-gray-700">
+      <form
+        method="get"
+        className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex sm:flex-wrap sm:items-end"
+      >
+        <label className="text-sm text-slate-700">
           {t(locale, "common.search")}
           <input
             name="search"
             defaultValue={params.search ?? ""}
             placeholder={t(locale, "customs.searchPlaceholder")}
-            className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm"
           />
         </label>
-        <label className="text-sm text-gray-700">
+        <label className="text-sm text-slate-700">
           {t(locale, "common.status")}
           <select
             name="status"
             defaultValue={params.status ?? ""}
-            className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm"
           >
             <option value="">{t(locale, "common.all")}</option>
             {CUSTOMS_STATUSES.map((status) => (
@@ -61,7 +67,7 @@ export default async function CustomsPage({ searchParams }: { searchParams: Sear
             ))}
           </select>
         </label>
-        <button className="w-full rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white sm:w-auto">
+        <button className="w-full rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 sm:w-auto">
           {t(locale, "common.filter")}
         </button>
       </form>
@@ -72,9 +78,9 @@ export default async function CustomsPage({ searchParams }: { searchParams: Sear
           description={t(locale, "customs.emptyDesc")}
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full text-start text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3 text-start">{t(locale, "customs.case")}</th>
                 <th className="px-4 py-3 text-start">{t(locale, "customs.shipment")}</th>
@@ -87,7 +93,7 @@ export default async function CustomsPage({ searchParams }: { searchParams: Sear
             </thead>
             <tbody>
               {result.rows.map((row) => (
-                <tr key={row.id} className="border-t border-gray-100">
+                <tr key={row.id} className="border-t border-slate-100">
                   <td className="px-4 py-3">{row.reference}</td>
                   <td className="px-4 py-3">
                     <Link href={`/shipments/${row.shipment.id}`} className="text-blue-700 hover:underline">
@@ -108,7 +114,7 @@ export default async function CustomsPage({ searchParams }: { searchParams: Sear
                       tone={STATUS_TONES[row.status] ?? "neutral"}
                     />
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{row.updatedAt.toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-slate-500">{row.updatedAt.toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -116,23 +122,33 @@ export default async function CustomsPage({ searchParams }: { searchParams: Sear
         </div>
       )}
 
-      <div className="flex items-center justify-between text-sm text-gray-600">
+      <div className="flex items-center justify-between text-sm text-slate-600">
         <span>
           {result.total} {t(locale, "customs.noun")}
         </span>
         <div className="flex gap-2">
           {page > 1 && (
-            <Link href={query(page - 1)} className="rounded border border-gray-300 px-3 py-1">
+            <Link href={query(page - 1)} className="rounded border border-slate-300 px-3 py-1">
               {t(locale, "pagination.previous")}
             </Link>
           )}
           {page * result.pageSize < result.total && (
-            <Link href={query(page + 1)} className="rounded border border-gray-300 px-3 py-1">
+            <Link href={query(page + 1)} className="rounded border border-slate-300 px-3 py-1">
               {t(locale, "pagination.next")}
             </Link>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CustomsPage(props: {
+  searchParams: Promise<{ status?: string; page?: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <CustomsPageContent {...props} />
+    </Suspense>
   );
 }

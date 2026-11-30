@@ -34,7 +34,7 @@ export function LocaleSwitcher({ locale }: { locale: Locale }) {
       onClick={switchLocale}
       disabled={saving}
       aria-label={t(locale, "locale.switch")}
-      className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-700 transition hover:bg-gray-100 disabled:opacity-60"
+      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 text-slate-700 transition hover:bg-slate-100 disabled:opacity-60"
     >
       <svg
         aria-hidden="true"

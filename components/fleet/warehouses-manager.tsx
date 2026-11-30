@@ -147,7 +147,7 @@ export function WarehousesManager({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2 text-start">{t(locale, "fleet.code")}</th>
                   <th className="py-2 text-start">{t(locale, "fleet.name")}</th>
@@ -162,7 +162,7 @@ export function WarehousesManager({
                 {warehouses.map((warehouse) => {
                   const inactive = warehouse.status === "INACTIVE";
                   return (
-                    <tr key={warehouse.id} className="border-t border-gray-100">
+                    <tr key={warehouse.id} className="border-t border-slate-100">
                       <td className="py-2 font-medium">{warehouse.code}</td>
                       <td className="py-2">{warehouse.name}</td>
                       <td className="py-2">{warehouse.location}</td>
@@ -174,7 +174,7 @@ export function WarehousesManager({
                       <td className="py-2">
                         <span
                           className={`rounded px-2 py-0.5 text-xs ${
-                            inactive ? "bg-gray-100 text-gray-600" : "bg-green-50 text-green-700"
+                            inactive ? "bg-slate-100 text-slate-600" : "bg-emerald-50 text-emerald-700"
                           }`}
                         >
                           {inactive ? t(locale, "fleet.inactive") : t(locale, "fleet.active")}
@@ -186,15 +186,15 @@ export function WarehousesManager({
                             <button
                               type="button"
                               onClick={() => setEditing(warehouse)}
-                              className="rounded border border-gray-300 px-2 py-1 text-xs"
+                              className="rounded border border-slate-300 px-2 py-1 text-xs"
                             >
                               {t(locale, "fleet.edit")}
                             </button>
                             <button
                               type="button"
                               onClick={() => toggle(warehouse)}
-                              className={`rounded border border-gray-300 px-2 py-1 text-xs ${
-                                inactive ? "text-green-700" : "text-red-600"
+                              className={`rounded border border-slate-300 px-2 py-1 text-xs ${
+                                inactive ? "text-emerald-700" : "text-rose-600"
                               }`}
                             >
                               {inactive ? t(locale, "fleet.activate") : t(locale, "fleet.deactivate")}
@@ -229,7 +229,7 @@ export function WarehousesManager({
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700"
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
               >
                 {t(locale, "fleet.cancel")}
               </button>

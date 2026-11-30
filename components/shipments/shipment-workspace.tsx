@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ShipmentForm } from "@/components/dashboard/shipment-form";
 import { Modal } from "@/components/ui/modal";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { ShipmentDto } from "@/lib/dto";
 import { domainLabel, t, type Locale, type MessageKey } from "@/lib/i18n";
@@ -87,8 +88,8 @@ function Dimension({
   kind: DimensionKind;
 }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-gray-500">{label}</p>
+    <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+      <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
       <div className="mt-1">
         <StatusBadge
           label={domainLabel(locale, kind, value, labels[value])}
@@ -123,69 +124,66 @@ export function ShipmentWorkspace({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs uppercase tracking-wide text-gray-500">{shipment.reference}</p>
-            <StatusBadge
-              label={domainLabel(
-                locale,
-                "direction",
-                summary.direction,
-                SHIPMENT_DIRECTION_LABELS[
-                  summary.direction as keyof typeof SHIPMENT_DIRECTION_LABELS
-                ],
-              )}
-              tone="info"
-            />
-            {summary.closedAt && (
-              <StatusBadge label={t(locale, "workspace.closed")} tone="success" />
-            )}
-          </div>
-          <h1 className="mt-1 text-xl font-semibold text-gray-900 sm:text-2xl">
-            {shipment.originCity || shipment.originCountry || t(locale, "workspace.origin")} →{" "}
-            {shipment.destinationCity ||
-              shipment.destinationCountry ||
-              t(locale, "workspace.destination")}
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-            <StatusBadge
-              label={t(locale, `status.${shipment.status}` as Parameters<typeof t>[1])}
-              tone={
-                SHIPMENT_STATUS_TONES[shipment.status as keyof typeof SHIPMENT_STATUS_TONES] ??
-                "neutral"
-              }
-            />
-            <span>
-              {domainLabel(
-                locale,
-                "mode",
-                shipment.transportMode,
-                TRANSPORT_MODE_LABELS[
-                  shipment.transportMode as keyof typeof TRANSPORT_MODE_LABELS
-                ] ?? shipment.transportMode,
-              )}{" "}
-              ·{" "}
-              {domainLabel(locale, "shipmentType", shipment.shipmentType, shipment.shipmentType)}
-            </span>
-            <Link
-              href={`/customers/${shipment.customerId}`}
-              className="text-blue-700 hover:underline"
+      <PageHeader
+        eyebrow={shipment.reference}
+        title={`${
+          shipment.originCity || shipment.originCountry || t(locale, "workspace.origin")
+        } → ${
+          shipment.destinationCity ||
+          shipment.destinationCountry ||
+          t(locale, "workspace.destination")
+        }`}
+        actions={
+          permissions.updateShipment ? (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10 sm:w-auto"
             >
-              {shipment.customerName}
-            </Link>
-          </div>
-        </div>
-        {permissions.updateShipment && (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto"
-          >
-            {t(locale, "workspace.editShipment")}
-          </button>
+              {t(locale, "workspace.editShipment")}
+            </button>
+          ) : undefined
+        }
+      >
+        <StatusBadge
+          label={domainLabel(
+            locale,
+            "direction",
+            summary.direction,
+            SHIPMENT_DIRECTION_LABELS[
+              summary.direction as keyof typeof SHIPMENT_DIRECTION_LABELS
+            ],
+          )}
+          tone="info"
+        />
+        {summary.closedAt && (
+          <StatusBadge label={t(locale, "workspace.closed")} tone="success" />
         )}
-      </div>
+        <StatusBadge
+          label={t(locale, `status.${shipment.status}` as Parameters<typeof t>[1])}
+          tone={
+            SHIPMENT_STATUS_TONES[shipment.status as keyof typeof SHIPMENT_STATUS_TONES] ??
+            "neutral"
+          }
+        />
+        <span className="text-sm text-slate-300">
+          {domainLabel(
+            locale,
+            "mode",
+            shipment.transportMode,
+            TRANSPORT_MODE_LABELS[
+              shipment.transportMode as keyof typeof TRANSPORT_MODE_LABELS
+            ] ?? shipment.transportMode,
+          )}{" "}
+          · {domainLabel(locale, "shipmentType", shipment.shipmentType, shipment.shipmentType)}
+        </span>
+        <Link
+          href={`/customers/${shipment.customerId}`}
+          className="text-sm font-medium text-blue-200 hover:text-white hover:underline"
+        >
+          {shipment.customerName}
+        </Link>
+      </PageHeader>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         <Dimension
@@ -232,27 +230,25 @@ export function ShipmentWorkspace({
         />
       </div>
 
-      <div className="border-b border-gray-200">
-        <nav
-          className="-mb-px flex gap-1 overflow-x-auto"
-          aria-label={t(locale, "workspace.sections")}
-        >
-          {TABS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              className={
-                tab === item.key
-                  ? "whitespace-nowrap rounded-t-lg border-b-2 border-blue-600 px-3 py-2 text-sm font-semibold text-blue-700"
-                  : "whitespace-nowrap rounded-t-lg border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900"
-              }
-            >
-              {t(locale, item.labelKey)}
-            </button>
-          ))}
-        </nav>
-      </div>
+      <nav
+        className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+        aria-label={t(locale, "workspace.sections")}
+      >
+        {TABS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => setTab(item.key)}
+            className={
+              tab === item.key
+                ? "whitespace-nowrap rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white shadow-sm"
+                : "whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            }
+          >
+            {t(locale, item.labelKey)}
+          </button>
+        ))}
+      </nav>
 
       {tab === "overview" && (
         <OverviewPanel shipment={shipment} workspace={workspace} permissions={permissions} />

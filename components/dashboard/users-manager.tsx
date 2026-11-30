@@ -87,64 +87,66 @@ export function UsersManager({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const term = searchInput.trim();
-            setSearch(term);
-            void load(1, term);
-          }}
-          className="flex gap-2"
-        >
-          <input
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search email or name"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
-          />
-          <button className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white">
-            Search
-          </button>
-        </form>
-
-        {canCreate && (
-          <button
-            onClick={() => setEditing("new")}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const term = searchInput.trim();
+              setSearch(term);
+              void load(1, term);
+            }}
+            className="flex flex-wrap gap-2"
           >
-            New user
-          </button>
-        )}
+            <input
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Search email or name"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+            />
+            <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+              Search
+            </button>
+          </form>
+
+          {canCreate && (
+            <button
+              onClick={() => setEditing("new")}
+              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            >
+              New user
+            </button>
+          )}
+        </div>
       </div>
 
-      {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-        <table className="w-full text-left text-sm text-gray-800">
-          <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table className="w-full text-left text-sm text-slate-800">
+          <thead className="bg-slate-50/80 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-4 py-3">User</th>
-              <th className="px-4 py-3">Roles</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Actions</th>
+              <th className="px-4 py-3 font-semibold">User</th>
+              <th className="px-4 py-3 font-semibold">Roles</th>
+              <th className="px-4 py-3 font-semibold">Status</th>
+              <th className="px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">Loading…</td>
               </tr>
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-gray-500">No users found.</td>
+                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">No users found.</td>
               </tr>
             ) : (
               users.map((user) => (
-                <tr key={user.id} className="border-t border-gray-100">
+                <tr key={user.id} className="border-t border-slate-100">
                   <td className="px-4 py-3">
                     <div className="font-medium">{user.name || user.email}</div>
-                    <div className="text-xs text-gray-500">{user.email}</div>
+                    <div className="text-xs text-slate-500">{user.email}</div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
@@ -155,12 +157,12 @@ export function UsersManager({
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-gray-400">No roles</span>
+                        <span className="text-xs text-slate-400">No roles</span>
                       )}
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={user.isActive ? "text-green-700" : "text-red-700"}>
+                    <span className={user.isActive ? "text-emerald-700" : "text-rose-700"}>
                       {user.isActive ? "Active" : "Disabled"}
                     </span>
                   </td>
@@ -169,7 +171,7 @@ export function UsersManager({
                       {canUpdate && (
                         <button
                           onClick={() => setEditing(user)}
-                          className="rounded border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                          className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
                         >
                           Edit
                         </button>
@@ -177,7 +179,7 @@ export function UsersManager({
                       {canDelete && user.id !== currentUserId && (
                         <button
                           onClick={() => void remove(user)}
-                          className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+                          className="rounded border border-rose-200 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50"
                         >
                           Delete
                         </button>
@@ -191,11 +193,11 @@ export function UsersManager({
         </table>
       </div>
 
-      <div className="flex items-center gap-3 text-sm text-gray-600">
+      <div className="flex items-center gap-3 text-sm text-slate-600">
         <button
           disabled={page <= 1}
           onClick={() => void load(page - 1)}
-          className="rounded border border-gray-300 px-3 py-1 disabled:opacity-50"
+          className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50"
         >
           Previous
         </button>
@@ -203,7 +205,7 @@ export function UsersManager({
         <button
           disabled={page * 10 >= total}
           onClick={() => void load(page + 1)}
-          className="rounded border border-gray-300 px-3 py-1 disabled:opacity-50"
+          className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50"
         >
           Next
         </button>
@@ -295,32 +297,32 @@ function UserForm({
 
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
-      <form onSubmit={submit} className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-        <h2 className="text-lg font-semibold text-gray-900">
+      <form onSubmit={submit} className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+        <h2 className="text-lg font-semibold text-slate-900">
           {initial ? `Edit ${initial.email}` : "Create user"}
         </h2>
 
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Email
           <input
             type="email"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
 
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Name
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
 
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           {initial ? "New password (leave blank to keep)" : "Password (min. 12 characters)"}
           <input
             type="password"
@@ -328,12 +330,12 @@ function UserForm({
             minLength={initial ? undefined : 12}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
 
         {initial && (
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-slate-700">
             <input
               type="checkbox"
               checked={isActive}
@@ -346,9 +348,9 @@ function UserForm({
 
         {canAssignRoles && (
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-gray-700">Roles</legend>
+            <legend className="text-sm font-medium text-slate-700">Roles</legend>
             {roles.map((role) => (
-              <label key={role.id} className="flex items-center gap-2 text-sm text-gray-700">
+              <label key={role.id} className="flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={roleIds.includes(role.id)}
@@ -366,16 +368,16 @@ function UserForm({
           </fieldset>
         )}
 
-        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
 
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2 text-sm">
+          <button type="button" onClick={onCancel} className="rounded-xl border border-slate-300 px-4 py-2 text-sm">
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
             {saving ? "Saving…" : "Save"}
           </button>

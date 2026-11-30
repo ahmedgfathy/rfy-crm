@@ -64,12 +64,12 @@ export function SupplierForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Provider type
           <select
             value={type}
             onChange={(event) => setType(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           >
             {SUPPLIER_TYPES.map((item) => (
               <option key={item} value={item}>
@@ -78,12 +78,12 @@ export function SupplierForm({
             ))}
           </select>
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Status
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           >
             {SUPPLIER_STATUSES.map((item) => (
               <option key={item} value={item}>
@@ -94,82 +94,82 @@ export function SupplierForm({
         </label>
       </div>
 
-      <label className="block text-sm text-gray-700">
+      <label className="block text-sm text-slate-700">
         Name *
         <input
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
         />
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Contact name
           <input
             value={contactName}
             onChange={(event) => setContactName(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Email
           <input
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Phone
           <input
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
-        <label className="block text-sm text-gray-700">
+        <label className="block text-sm text-slate-700">
           Tax number
           <input
             value={taxNumber}
             onChange={(event) => setTaxNumber(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
           />
         </label>
       </div>
 
-      <label className="block text-sm text-gray-700">
+      <label className="block text-sm text-slate-700">
         Address
         <textarea
           rows={2}
           value={address}
           onChange={(event) => setAddress(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
         />
       </label>
 
-      <label className="block text-sm text-gray-700">
+      <label className="block text-sm text-slate-700">
         Internal notes
         <textarea
           rows={2}
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+          className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
         />
       </label>
 
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
 
       <div className="flex justify-end gap-2 pt-2">
-        <button type="button" onClick={onCancel} className="rounded-lg border border-gray-300 px-4 py-2 text-sm">
+        <button type="button" onClick={onCancel} className="rounded-xl border border-slate-300 px-4 py-2 text-sm">
           Cancel
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save supplier"}
         </button>

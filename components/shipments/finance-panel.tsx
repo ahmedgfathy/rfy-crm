@@ -152,7 +152,7 @@ export function FinancePanel({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2">Category</th>
                   <th className="py-2">Vendor</th>
@@ -163,7 +163,7 @@ export function FinancePanel({
               </thead>
               <tbody>
                 {workspace.costs.map((cost) => (
-                  <tr key={cost.id} className="border-t border-gray-100">
+                  <tr key={cost.id} className="border-t border-slate-100">
                     <td className="py-2">
                       {COST_CATEGORY_LABELS[cost.category as keyof typeof COST_CATEGORY_LABELS] ?? cost.category}
                       {cost.allocationSharePct
@@ -184,7 +184,7 @@ export function FinancePanel({
                         <select
                           name="paymentStatus"
                           defaultValue={cost.paymentStatus}
-                          className="rounded border border-gray-300 px-2 py-1 text-xs"
+                          className="rounded border border-slate-300 px-2 py-1 text-xs"
                         >
                           {COST_PAYMENT_STATUSES.map((status) => (
                             <option key={status} value={status}>
@@ -193,7 +193,7 @@ export function FinancePanel({
                           ))}
                         </select>
                         {permissions.manageFinance && (
-                          <button className="rounded border border-gray-300 px-2 py-1 text-xs">
+                          <button className="rounded border border-slate-300 px-2 py-1 text-xs">
                             Save
                           </button>
                         )}
@@ -261,7 +261,7 @@ export function FinancePanel({
             <Field label="Allocation share %">
               <input name="allocationSharePct" type="number" step="0.01" min={0} max={100} className={inputClass} />
             </Field>
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex items-center gap-2 text-sm text-slate-700">
               <input type="checkbox" name="isEstimate" />
               Estimate only
             </label>
@@ -277,7 +277,7 @@ export function FinancePanel({
         {workspace.revenues.length === 0 ? (
           <Empty>No revenue recorded.</Empty>
         ) : (
-          <ul className="divide-y divide-gray-100 text-sm">
+          <ul className="divide-y divide-slate-100 text-sm">
             {workspace.revenues.map((revenue) => (
               <li key={revenue.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span>
@@ -286,7 +286,7 @@ export function FinancePanel({
                   {revenue.description ? ` · ${revenue.description}` : ""}
                 </span>
                 <span>{formatMoney(revenue.amountMinor, revenue.currency)}</span>
-                <span className="text-gray-500">{revenue.isEstimate ? "Estimate" : "Recognised"}</span>
+                <span className="text-slate-500">{revenue.isEstimate ? "Estimate" : "Recognised"}</span>
               </li>
             ))}
           </ul>
@@ -312,7 +312,7 @@ export function FinancePanel({
             <Field label="Description">
               <input name="description" className={inputClass} />
             </Field>
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex items-center gap-2 text-sm text-slate-700">
               <input type="checkbox" name="isEstimate" />
               Estimate only
             </label>
@@ -332,7 +332,7 @@ export function FinancePanel({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2">Number</th>
                   <th className="py-2">Direction</th>
@@ -346,7 +346,7 @@ export function FinancePanel({
               </thead>
               <tbody>
                 {workspace.invoices.map((invoice) => (
-                  <tr key={invoice.id} className="border-t border-gray-100">
+                  <tr key={invoice.id} className="border-t border-slate-100">
                     <td className="py-2">{invoice.number}</td>
                     <td className="py-2">{invoice.direction}</td>
                     <td className="py-2">{invoice.customerName ?? invoice.supplierName ?? "—"}</td>
@@ -365,12 +365,12 @@ export function FinancePanel({
                           step="0.01"
                           min={0}
                           defaultValue={(invoice.paidMinor / 100).toFixed(2)}
-                          className="w-24 rounded border border-gray-300 px-2 py-1 text-xs"
+                          className="w-24 rounded border border-slate-300 px-2 py-1 text-xs"
                         />
                         <select
                           name="status"
                           defaultValue={invoice.status}
-                          className="rounded border border-gray-300 px-2 py-1 text-xs"
+                          className="rounded border border-slate-300 px-2 py-1 text-xs"
                         >
                           {INVOICE_STATUSES.map((status) => (
                             <option key={status} value={status}>
@@ -379,7 +379,7 @@ export function FinancePanel({
                           ))}
                         </select>
                         {permissions.manageFinance && (
-                          <button className="rounded border border-gray-300 px-2 py-1 text-xs">
+                          <button className="rounded border border-slate-300 px-2 py-1 text-xs">
                             Save
                           </button>
                         )}
@@ -440,9 +440,9 @@ export function FinancePanel({
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-3">
-      <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-gray-900">{value}</p>
+    <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
+      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-1 text-lg font-semibold text-slate-900">{value}</p>
     </div>
   );
 }

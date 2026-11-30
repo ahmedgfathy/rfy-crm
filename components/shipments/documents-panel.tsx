@@ -57,7 +57,7 @@ export function DocumentsPanel({
             {DOCUMENT_STATUS_LABELS[workspace.documentCheck.status as keyof typeof DOCUMENT_STATUS_LABELS] ??
               workspace.documentCheck.status}
           </span>
-          <span className="text-gray-500">
+          <span className="text-slate-500">
             {workspace.documentCheck.required.length} required ·{" "}
             {workspace.documentCheck.missing.length} missing ·{" "}
             {workspace.documentCheck.invalid.length} invalid
@@ -69,10 +69,10 @@ export function DocumentsPanel({
             const tone = !document
               ? "text-amber-700"
               : document.validationStatus === "VALID"
-                ? "text-green-700"
-                : "text-red-700";
+                ? "text-emerald-700"
+                : "text-rose-700";
             return (
-              <li key={type} className="flex items-center justify-between rounded border border-gray-200 px-3 py-2">
+              <li key={type} className="flex items-center justify-between rounded border border-slate-200 px-3 py-2">
                 <span>{DOCUMENT_TYPE_LABELS[type as DocumentType] ?? type}</span>
                 <span className={tone}>
                   {document ? document.validationStatus.toLowerCase() : "missing"}
@@ -92,7 +92,7 @@ export function DocumentsPanel({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-gray-500">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="py-2">Type</th>
                   <th className="py-2">Reference</th>
@@ -105,7 +105,7 @@ export function DocumentsPanel({
               </thead>
               <tbody>
                 {workspace.documents.map((document) => (
-                  <tr key={document.id} className="border-t border-gray-100">
+                  <tr key={document.id} className="border-t border-slate-100">
                     <td className="py-2">{DOCUMENT_TYPE_LABELS[document.type as DocumentType] ?? document.type}</td>
                     <td className="py-2">{document.reference ?? "—"}</td>
                     <td className="py-2">{formatDate(document.issueDate)}</td>
@@ -122,7 +122,7 @@ export function DocumentsPanel({
                             message: "Document updated",
                           });
                         }}
-                        className="rounded border border-gray-300 px-2 py-1 text-xs"
+                        className="rounded border border-slate-300 px-2 py-1 text-xs"
                       >
                         {DOCUMENT_VALIDATION_STATUSES.map((status) => (
                           <option key={status} value={status}>
@@ -131,7 +131,7 @@ export function DocumentsPanel({
                         ))}
                       </select>
                     </td>
-                    <td className="py-2 text-gray-500">{document.uploadedByName ?? "—"}</td>
+                    <td className="py-2 text-slate-500">{document.uploadedByName ?? "—"}</td>
                     <td className="py-2 text-right">
                       {permissions.deleteDocuments && (
                         <button
@@ -144,7 +144,7 @@ export function DocumentsPanel({
                               message: "Document archived",
                             });
                           }}
-                          className="rounded border border-red-200 px-2 py-1 text-xs text-red-700"
+                          className="rounded border border-rose-200 px-2 py-1 text-xs text-rose-700"
                         >
                           Archive
                         </button>

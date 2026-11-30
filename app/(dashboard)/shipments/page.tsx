@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { ShipmentsManager } from "@/components/dashboard/shipments-manager";
+import { PageHeader } from "@/components/ui/page-header";
+import { PageLoading } from "@/components/ui/page-loading";
 import { requirePageAuth } from "@/lib/auth";
 import { listCustomerOptions } from "@/lib/data/customers";
 import {
@@ -29,10 +31,10 @@ async function ShipmentsPageContent() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{t(locale, "shipments.title")}</h1>
-        <p className="mt-1 text-sm text-gray-500">{t(locale, "shipments.subtitle")}</p>
-      </div>
+      <PageHeader
+        title={t(locale, "shipments.title")}
+        description={t(locale, "shipments.subtitle")}
+      />
       <ShipmentsManager
         initialShipments={initial.data}
         initialTotal={initial.pagination.total}
@@ -51,7 +53,7 @@ async function ShipmentsPageContent() {
 
 export default function ShipmentsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <ShipmentsPageContent />
     </Suspense>
   );

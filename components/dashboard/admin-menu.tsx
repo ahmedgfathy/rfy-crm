@@ -49,8 +49,8 @@ export function AdminMenu({ items, label }: { items: NavItem[]; label: string })
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium transition hover:bg-gray-100 hover:text-gray-900 ${
-          active ? "bg-gray-100 text-gray-900" : "text-gray-700"
+        className={`flex items-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium transition hover:bg-slate-100 hover:text-slate-900 ${
+          active ? "bg-slate-100 text-slate-900" : "text-slate-700"
         }`}
       >
         {label}
@@ -63,7 +63,7 @@ export function AdminMenu({ items, label }: { items: NavItem[]; label: string })
         <div
           role="menu"
           aria-label={label}
-          className="absolute start-0 z-30 mt-1 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+          className="absolute start-0 z-30 mt-1 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
         >
           {items.map((item) => {
             const isActive =
@@ -77,7 +77,7 @@ export function AdminMenu({ items, label }: { items: NavItem[]; label: string })
                 className={`block px-3 py-2 text-sm ${
                   isActive
                     ? "bg-blue-50 font-semibold text-blue-700"
-                    : "text-gray-700 hover:bg-gray-50"
+                    : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 {item.label}
